@@ -1,0 +1,29 @@
+node_modules/
+dist/
+data/
+*.log
+.DS_Store
+tools/
+logs/
+packages/client/public/*.apk
+
+# AI tooling
+.claude/
+CLAUDE.md
+CLAUDE.local.md
+.cursor/
+.gemini/
+
+# Environment & secrets (keep deploy/.env.example)
+.env
+.env.*
+!.env.example
+*.p12
+*.jks
+*.keystore
+*.pem
+packages/client/android/keystore.properties
+
+# Cloudflare Wrangler local cache
+.wrangler/
+**/.wrangler/

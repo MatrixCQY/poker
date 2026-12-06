@@ -1,0 +1,20 @@
+{
+  // Poker on Cloudflare: Worker entry + one Durable Object per room (SQLite backend, the only one on the
+  // free plan) + the built web client as static assets (served without running the Worker).
+  "$schema": "../../node_modules/wrangler/config-schema.json",
+  "name": "poker",
+  "main": "src/worker.ts",
+  "compatibility_date": "2026-10-01",
+  // workers.dev is often unreachable from mainland China: the custom domain is the real entry point
+  // (the poker CNAME to the old PC tunnel was deleted first); workers.dev stays as a fallback / test entry.
+  "workers_dev": true,
+  "routes": [{ "pattern": "poker.matrixcqy.org", "custom_domain": true }],
+  "assets": {
+    "directory": "../client/dist",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/ws", "/api/*", "/healthz"]
+  },
+  "durable_objects": { "bindings": [{ "name": "ROOMS", "class_name": "PokerRoom" }, { "name": "LIMITER", "class_name": "CreateLimiter" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["PokerRoom"] }, { "tag": "v2", "new_sqlite_classes": ["CreateLimiter"] }],
+  "observability": { "enabled": true }
+}

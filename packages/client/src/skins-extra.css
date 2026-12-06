@@ -1,0 +1,267 @@
+/* Skins 7-12 (+ Steam details). Same token contract as styles.css. */
+
+/* ---------- 7. GG 移动扑克 ---------- */
+[data-skin="gg"] {
+  color-scheme: dark;
+  --page: #121214;
+  --page-img: radial-gradient(ellipse at 50% -10%, #3a1218 0%, #121214 55%);
+  --surface: #1c1c20; --surface-2: #26262c; --border: #2f2f36; --border-strong: #44444e;
+  --ink-1: #f5f5f7; --ink-2: #b4b4bf; --ink-3: #9a9aa6;
+  --accent: #e5243b; --accent-ink: #fff; --pos: #34c759; --neg: #ff453a; --warn: #f5b301;
+  --topbar-bg: #18181b; --topbar-ink: #f5f5f7; --thead-bg: #18181b; --thead-ink: #9a9aa6;
+  --felt: radial-gradient(ellipse at 50% 40%, #2a5d8f 0%, #1d4570 55%, #142f4f 100%);
+  --felt-inner: 2px solid rgba(255, 255, 255, 0.07);
+  --rail: 12px solid #26262c;
+  --rail-shadow: 0 0 0 2px #c9a227, 0 0 0 5px #0d0d0f, 0 22px 50px #000c;
+  --seat-bg: #1c1c20; --seat-ink: #f5f5f7; --seat-border: 1px solid #3a3a42;
+  --head-bg: #26262c; --head-ink: #b4b4bf; --head-acting: #f5b301; --head-acting-ink: #1a1200;
+  --head-fold: #222226; --head-fold-ink: #6e6e78; --head-allin: #e5243b; --head-allin-ink: #fff;
+  --head-win: #1fa463; --head-win-ink: #fff; --head-raise: #3a1d22; --head-raise-ink: #ff8a97;
+  --card-face: #fff; --card-ink: #111; --suit-0: #111; --suit-1: #1e6be0; --suit-2: #e5243b; --suit-3: #111;
+  --card-back: linear-gradient(135deg, #e5243b, #8f1123); --card-back-border: 2px solid #fff; --card-radius: 6px;
+  --btn-fold-bg: #3a3a42; --btn-fold-ink: #f5f5f7; --btn-fold-border: 0;
+  --btn-call-bg: #1fa463; --btn-call-ink: #fff; --btn-call-border: 0;
+  --btn-raise-bg: #e5243b; --btn-raise-ink: #fff; --btn-raise-border: 0;
+  --r-sm: 10px; --r-md: 14px; --r-lg: 18px; --r-btn: 999px;
+  --font-ui: "Inter Variable", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  --font-head: var(--font-ui);
+  --font-display: "Inter Variable", "PingFang SC", sans-serif;
+  --shadow: 0 6px 16px #0009;
+  --pc-0: #f5b301; --pc-1: #1fa463; --pc-2: #1e6be0; --pc-3: #e5243b; --pc-4: #a35cff; --pc-5: #22c3d6;
+}
+[data-skin="gg"] .felt { --avatar: 34px; }
+[data-skin="gg"] [data-layout="land"] .felt, [data-skin="gg"] [data-layout="port"] .felt { --avatar: 26px; }
+[data-skin="gg"] .avatar { border: 2px solid #c9a227; color: #fff; background: var(--pc); }
+[data-skin="gg"] .plate { border-radius: 16px; }
+
+/* ---------- 8. Vercel 极简白 ---------- */
+[data-skin="mono"] {
+  color-scheme: light;
+  --page: #fafafa; --page-img: none;
+  --surface: #ffffff; --surface-2: #f4f4f5; --border: #e4e4e7; --border-strong: #d4d4d8;
+  --ink-1: #09090b; --ink-2: #52525b; --ink-3: #71717a;
+  --accent: #09090b; --accent-ink: #fff; --pos: #16a34a; --neg: #dc2626; --warn: #ca8a04;
+  --topbar-bg: #ffffff; --topbar-ink: #09090b; --thead-bg: transparent; --thead-ink: #71717a;
+  --felt: #ffffff; --felt-inner: 1px dashed #e4e4e7;
+  --rail: 1px solid #d4d4d8; --rail-shadow: 0 0 0 10px #f4f4f5, 0 0 0 11px #e4e4e7;
+  --seat-bg: #fff; --seat-ink: #09090b; --seat-border: 1px solid #e4e4e7;
+  --head-bg: #f4f4f5; --head-ink: #71717a; --head-acting: #09090b; --head-acting-ink: #fff;
+  --head-fold: #fafafa; --head-fold-ink: #a1a1aa; --head-allin: #ca8a04; --head-allin-ink: #fff;
+  --head-win: #16a34a; --head-win-ink: #fff; --head-raise: #e4e4e7; --head-raise-ink: #09090b;
+  --card-face: #fff; --card-ink: #09090b; --suit-0: #09090b; --suit-1: #dc2626; --suit-2: #dc2626; --suit-3: #09090b;
+  --card-back: repeating-linear-gradient(135deg, #18181b 0 3px, #27272a 3px 6px); --card-back-border: 2px solid #fff; --card-radius: 5px;
+  --btn-fold-bg: #fff; --btn-fold-ink: #09090b; --btn-fold-border: 1px solid #d4d4d8;
+  --btn-call-bg: #f4f4f5; --btn-call-ink: #09090b; --btn-call-border: 1px solid #e4e4e7;
+  --btn-raise-bg: #09090b; --btn-raise-ink: #fff; --btn-raise-border: 1px solid #09090b;
+  --r-sm: 6px; --r-md: 8px; --r-lg: 12px; --r-btn: 8px;
+  --font-ui: "Inter Variable", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  --font-head: var(--font-ui);
+  --font-display: "Inter Variable", "PingFang SC", sans-serif;
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+  --pc-0: #2563eb; --pc-1: #16a34a; --pc-2: #dc2626; --pc-3: #ca8a04; --pc-4: #7c3aed; --pc-5: #0891b2;
+}
+[data-skin="mono"] .pcard { box-shadow: 0 0 0 1px #e4e4e7, 0 1px 2px rgba(0, 0, 0, 0.08); }
+
+/* ---------- 9. 霓虹赛博 ---------- */
+[data-skin="neon"] {
+  color-scheme: dark;
+  --page: #0b0716;
+  --page-img: radial-gradient(circle at 15% 10%, rgba(255, 43, 214, 0.18), transparent 40%),
+    radial-gradient(circle at 85% 90%, rgba(0, 240, 255, 0.16), transparent 45%);
+  --surface: #140c28; --surface-2: #1d1238; --border: #3b2470; --border-strong: #5b3aa8;
+  --ink-1: #f0e9ff; --ink-2: #c3b4ec; --ink-3: #a594d6;
+  --accent: #00f0ff; --accent-ink: #05010d; --pos: #39ff88; --neg: #ff3d7f; --warn: #ffe14d;
+  --topbar-bg: #0e0820; --topbar-ink: #f0e9ff; --thead-bg: transparent; --thead-ink: #00f0ff;
+  --felt: radial-gradient(ellipse at 50% 45%, #1e1145 0%, #120a2c 65%, #0d0820 100%);
+  --felt-inner: 1px solid rgba(0, 240, 255, 0.35);
+  --rail: 2px solid #ff2bd6;
+  --rail-shadow: 0 0 18px #ff2bd6aa, 0 0 50px #00f0ff44, inset 0 0 30px #ff2bd633;
+  --seat-bg: #120a26; --seat-ink: #f0e9ff; --seat-border: 1px solid rgba(0, 240, 255, 0.45);
+  --head-bg: #1d1238; --head-ink: #c3b4ec; --head-acting: #00f0ff; --head-acting-ink: #05010d;
+  --head-fold: #1a1030; --head-fold-ink: #6a5a96; --head-allin: #ff2bd6; --head-allin-ink: #fff;
+  --head-win: #39ff88; --head-win-ink: #05010d; --head-raise: #2a1550; --head-raise-ink: #ff8ff0;
+  --card-face: #f7f3ff; --card-ink: #140c28; --suit-0: #140c28; --suit-1: #7a2bff; --suit-2: #ff2b8a; --suit-3: #140c28;
+  --card-back: linear-gradient(135deg, #ff2bd6, #00f0ff); --card-back-border: 1px solid #fff; --card-radius: 5px;
+  --btn-fold-bg: transparent; --btn-fold-ink: #ff3d7f; --btn-fold-border: 1px solid #ff3d7f;
+  --btn-call-bg: transparent; --btn-call-ink: #39ff88; --btn-call-border: 1px solid #39ff88;
+  --btn-raise-bg: #00f0ff; --btn-raise-ink: #05010d; --btn-raise-border: 1px solid #00f0ff;
+  --r-sm: 4px; --r-md: 6px; --r-lg: 10px; --r-btn: 6px;
+  --font-ui: "JetBrains Mono Variable", Consolas, "Microsoft YaHei", monospace;
+  --font-head: var(--font-ui);
+  --font-display: Orbitron, "JetBrains Mono Variable", "Microsoft YaHei", monospace;
+  --shadow: 0 0 12px rgba(0, 240, 255, 0.15);
+  --pc-0: #00f0ff; --pc-1: #39ff88; --pc-2: #ff2bd6; --pc-3: #ffe14d; --pc-4: #9b6bff; --pc-5: #ff8a3d;
+}
+[data-skin="neon"] .pot-num { color: #00f0ff; text-shadow: 0 0 10px #00f0ff; }
+[data-skin="neon"] .act-raise { box-shadow: 0 0 16px #00f0ffaa; }
+[data-skin="neon"] .seat.acting .plate { box-shadow: 0 0 0 1px #00f0ff, 0 0 18px #00f0ffaa; }
+
+/* ---------- 11. 新粗野主义 ---------- */
+[data-skin="brutal"] {
+  color-scheme: light;
+  --page: #fff4d6;
+  --page-img: radial-gradient(#00000014 1px, transparent 1px);
+  --surface: #ffffff; --surface-2: #ffe8a3; --border: #000; --border-strong: #000;
+  --ink-1: #000; --ink-2: #1f1f1f; --ink-3: #3d3d3d;
+  --accent: #ff5ca8; --accent-ink: #000; --pos: #008a4b; --neg: #e0201b; --warn: #ffd400;
+  --topbar-bg: #ffd400; --topbar-ink: #000; --thead-bg: #000; --thead-ink: #fff;
+  --felt: #4ade80; --felt-inner: 3px dashed #00000033;
+  --rail: 4px solid #000; --rail-shadow: 10px 10px 0 #000;
+  --seat-bg: #fff; --seat-ink: #000; --seat-border: 3px solid #000;
+  --head-bg: var(--pc); --head-ink: #000; --head-acting: #ffd400; --head-acting-ink: #000;
+  --head-fold: #d4d4d4; --head-fold-ink: #555; --head-allin: #ff5ca8; --head-allin-ink: #000;
+  --head-win: #00d26a; --head-win-ink: #000; --head-raise: var(--pc); --head-raise-ink: #000;
+  --card-face: #fff; --card-ink: #000; --suit-0: #000; --suit-1: #2563eb; --suit-2: #e0201b; --suit-3: #000;
+  --card-back: repeating-linear-gradient(45deg, #ff5ca8 0 6px, #ffd400 6px 12px); --card-back-border: 2px solid #000; --card-radius: 4px;
+  --btn-fold-bg: #ff8a8a; --btn-fold-ink: #000; --btn-fold-border: 3px solid #000;
+  --btn-call-bg: #7dd3fc; --btn-call-ink: #000; --btn-call-border: 3px solid #000;
+  --btn-raise-bg: #ffd400; --btn-raise-ink: #000; --btn-raise-border: 3px solid #000;
+  --r-sm: 4px; --r-md: 6px; --r-lg: 8px; --r-btn: 6px;
+  --font-ui: "Space Grotesk", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  --font-head: var(--font-ui);
+  --font-display: "Space Grotesk", "PingFang SC", sans-serif;
+  --shadow: 4px 4px 0 #000;
+  --pc-0: #60a5fa; --pc-1: #4ade80; --pc-2: #f87171; --pc-3: #facc15; --pc-4: #c084fc; --pc-5: #22d3ee;
+}
+[data-skin="brutal"] body { background-size: 18px 18px, auto; }
+[data-skin="brutal"] .btn, [data-skin="brutal"] .stat, [data-skin="brutal"] .hand, [data-skin="brutal"] .lobby-card,
+[data-skin="brutal"] .rank-row, [data-skin="brutal"] .pot-box,
+[data-skin="brutal"] input:not([type="range"]), [data-skin="brutal"] select {
+  border: 2.5px solid #000; box-shadow: 3px 3px 0 #000;
+}
+[data-skin="brutal"] .pcard { border: 2px solid #000; box-shadow: 2px 2px 0 #000; }
+[data-skin="brutal"] .plate-head { border-bottom: 3px solid #000; }
+[data-skin="brutal"] .avatar { border: 2.5px solid #000; background: var(--pc); color: #000; }
+[data-skin="brutal"] .side { border-left: 3px solid #000; }
+[data-skin="brutal"] .topbar { border-bottom: 3px solid #000; }
+
+/* ---------- 12. visionOS 毛玻璃 ---------- */
+[data-skin="glass"] {
+  color-scheme: dark;
+  --page: #0e1525;
+  --page-img: radial-gradient(circle at 20% 20%, #4252c9 0%, transparent 40%),
+    radial-gradient(circle at 80% 30%, #8a36c0 0%, transparent 38%),
+    radial-gradient(circle at 60% 85%, #11877c 0%, transparent 40%), linear-gradient(160deg, #1b2448, #0e1525);
+  --surface: rgba(14, 19, 42, 0.5); --surface-2: rgba(255, 255, 255, 0.1);
+  --border: rgba(255, 255, 255, 0.18); --border-strong: rgba(255, 255, 255, 0.3);
+  --ink-1: #ffffff; --ink-2: #dfe4f2; --ink-3: #c2cae0;
+  --accent: #ffffff; --accent-ink: #0e1525; --pos: #7ef0c4; --neg: #ffa3b1; --warn: #ffd98a;
+  --topbar-bg: rgba(255, 255, 255, 0.08); --topbar-ink: #fff; --thead-bg: transparent; --thead-ink: #c2cae0;
+  --felt: rgba(10, 14, 32, 0.28); --felt-inner: 1px solid rgba(255, 255, 255, 0.14);
+  --rail: 1px solid rgba(255, 255, 255, 0.35);
+  --rail-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4), 0 30px 60px rgba(0, 0, 0, 0.35);
+  --seat-bg: rgba(12, 16, 36, 0.55); --seat-ink: #fff; --seat-border: 1px solid rgba(255, 255, 255, 0.28);
+  --head-bg: rgba(255, 255, 255, 0.1); --head-ink: #dfe4f2; --head-acting: #ffffff; --head-acting-ink: #0e1525;
+  --head-fold: rgba(0, 0, 0, 0.18); --head-fold-ink: #aab3c8; --head-allin: #ffd98a; --head-allin-ink: #0e1525;
+  --head-win: #7ef0c4; --head-win-ink: #0e1525; --head-raise: rgba(255, 255, 255, 0.22); --head-raise-ink: #fff;
+  --card-face: rgba(255, 255, 255, 0.95); --card-ink: #0e1525; --suit-0: #0e1525; --suit-1: #3b6cff; --suit-2: #ff4d6d; --suit-3: #0e1525;
+  --card-back: linear-gradient(135deg, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0.18));
+  --card-back-border: 1px solid rgba(255, 255, 255, 0.6); --card-radius: 8px;
+  --btn-fold-bg: rgba(12, 16, 36, 0.5); --btn-fold-ink: #fff; --btn-fold-border: 1px solid rgba(255, 255, 255, 0.25);
+  --btn-call-bg: rgba(40, 50, 96, 0.7); --btn-call-ink: #fff; --btn-call-border: 1px solid rgba(255, 255, 255, 0.35);
+  --btn-raise-bg: #ffffff; --btn-raise-ink: #0e1525; --btn-raise-border: 1px solid #fff;
+  --r-sm: 12px; --r-md: 18px; --r-lg: 24px; --r-btn: 999px;
+  --font-ui: -apple-system, "SF Pro Text", "Inter Variable", "PingFang SC", "Microsoft YaHei", sans-serif;
+  --font-head: var(--font-ui);
+  --font-display: -apple-system, "SF Pro Display", "Inter Variable", "PingFang SC", sans-serif;
+  --shadow: 0 8px 30px rgba(0, 0, 0, 0.25);
+  --pc-0: #8fb0ff; --pc-1: #7ef0c4; --pc-2: #ffa3b1; --pc-3: #ffd98a; --pc-4: #d4a6ff; --pc-5: #7fe3ff;
+}
+[data-skin="glass"] .plate, [data-skin="glass"] .side, [data-skin="glass"] .topbar, [data-skin="glass"] .felt,
+[data-skin="glass"] .lobby-card, [data-skin="glass"] .act, [data-skin="glass"] .btn, [data-skin="glass"] .pot-box,
+[data-skin="glass"] .stat, [data-skin="glass"] .hand, [data-skin="glass"] .skin-pop, [data-skin="glass"] .skin-opt {
+  -webkit-backdrop-filter: blur(22px) saturate(160%);
+  backdrop-filter: blur(22px) saturate(160%);
+}
+[data-skin="glass"] .side { background: rgba(20, 26, 48, 0.55); }
+
+/* ---------- Steam: details from the store screenshot ---------- */
+[data-skin="steam"] .topbar .chip {
+  background: #e8742c; border-color: #8a3d0c; color: #1a0b00; border-radius: 3px;
+  font-family: "Press Start 2P", "Microsoft YaHei", monospace; font-size: 9px;
+}
+[data-skin="steam"] .topbar .chip b { color: #1a0b00; }
+[data-skin="steam"] .topbar .chip-btn { background: #2b6fd6; border-color: #133a7a; color: #fff; }
+[data-skin="steam"] .topbar .chip-btn b { color: #fff; }
+[data-skin="steam"] .plate { box-shadow: 0 3px 0 #000a; }
+[data-skin="steam"] .pcard { box-shadow: 0 2px 0 #000a; }
+
+/* text and empty card slots sitting directly on dark/colored felts */
+[data-skin="figgie"], [data-skin="steam"], [data-skin="felt"], [data-skin="gg"], [data-skin="neon"], [data-skin="glass"] {
+  --felt-ink: rgba(255, 255, 255, 0.78);
+  --slot: rgba(255, 255, 255, 0.35);
+}
+[data-skin="brutal"] { --felt-ink: #000; --slot: #000; }
+
+/* ---------- /?gallery ---------- */
+.gallery { padding: 20px; min-height: 100vh; }
+.gallery-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; margin-bottom: 16px; }
+.gallery-head h1 { margin: 0; font-size: 22px; }
+.gallery-head p { margin: 4px 0 0; }
+.gallery-sizes { display: flex; gap: 6px; flex-wrap: wrap; }
+.gallery-sizes a { text-decoration: none; }
+.gallery-grid { display: grid; gap: 18px; }
+.gallery-item { margin: 0; display: flex; flex-direction: column; gap: 8px; }
+.gallery-frame { overflow: hidden; border-radius: 14px; border: 1px solid var(--border-strong); background: #000; }
+.gallery-frame iframe { border: 0; transform-origin: 0 0; display: block; }
+.gallery-item figcaption { display: flex; flex-direction: column; gap: 4px; font-size: 12px; }
+.gallery-item figcaption .btn { align-self: flex-start; margin-top: 4px; }
+
+/* glass popups: a nested backdrop-filter only samples its backdrop root (e.g. the topbar), so a 10% tint
+   lets the page show straight through. Popups get a near-opaque tint and their own blur instead. */
+[data-skin="glass"] .menu, [data-skin="glass"] .seat-pop, [data-skin="glass"] .float-panel {
+  background: rgba(24, 30, 58, 0.94);
+  -webkit-backdrop-filter: blur(28px) saturate(160%);
+  backdrop-filter: blur(28px) saturate(160%);
+}
+[data-skin="glass"] .menu .btn, [data-skin="glass"] .seat-pop .btn { -webkit-backdrop-filter: none; backdrop-filter: none; }
+[data-skin="glass"] .btn:not(.btn-primary):not(.is-on) { background: rgba(14, 19, 42, 0.45); }
+[data-skin="glass"] .seat-pop .prop-btn, [data-skin="glass"] .seat-pop .emote-btn { background: transparent; }
+
+/* every skin: round controls like Figgie (pill buttons / inputs, soft cards); cards keep their own --card-radius */
+[data-skin] .topbar .chip, [data-skin] .tag-mini { border-radius: 999px; }
+.pre-btn .tick { border-radius: 50%; }
+.seat-pop .prop-btn, .seat-pop .emote-btn { border-radius: 50%; }
+
+/* OKX: layered blacks so page / table / seats / controls separate (was all ~#0a-#16) */
+[data-skin="okx"] {
+  --page: #000000;
+  --topbar-bg: #000000;
+  --surface: #121212; --surface-2: #1c1c1c;
+  --border: #2a2a2a; --border-strong: #454545;
+  --felt: radial-gradient(ellipse at 50% 42%, #242424 0%, #1a1a1a 55%, #141414 100%);
+  --felt-inner: 1px solid #2c2c2c;
+  --rail: 1px solid #4a4a4a;
+  --rail-shadow: 0 0 0 7px #0d0d0d, 0 0 0 8px #3a3a3a, 0 24px 60px rgba(0, 0, 0, 0.8);
+  --seat-bg: #2a2a2a; --seat-border: 1px solid #4a4a4a; --head-bg: #333333;
+  --btn-fold-bg: #1a1a1a; --btn-fold-border: 1px solid #454545;
+  --btn-call-bg: #2c2c2c; --btn-call-border: 1px solid #555555;
+  --shadow: 0 6px 18px rgba(0, 0, 0, 0.6);
+}
+[data-skin="okx"] .side { background: #0d0d0d; border-left: 1px solid #2a2a2a; }
+[data-skin="okx"] .btn:not(.btn-primary):not(.is-on) { background: #1c1c1c; border-color: #3a3a3a; }
+[data-skin="okx"] .add-bot { background: #141414; }
+
+/* every skin: seats must read as objects on the table (they were near the felt colour in several skins) */
+[data-skin="mono"] { --felt: radial-gradient(ellipse at 50% 42%, #f4f4f5 0%, #ececee 100%); --felt-inner: 1px dashed #d4d4d8;
+  --seat-bg: #ffffff; --seat-border: 1px solid #d4d4d8; --shadow: 0 4px 14px rgba(9, 9, 11, 0.10); }
+[data-skin="paper"] { --felt: radial-gradient(ellipse at 50% 42%, #e9ddb9 0%, #dfd1a8 70%, #d6c79b 100%);
+  --seat-bg: #fdf6e3; --seat-border: 1px solid #c9bd98; --shadow: 0 4px 14px rgba(88, 70, 30, 0.18); }
+[data-skin="neon"] { --felt: radial-gradient(ellipse at 50% 45%, #170d36 0%, #0e0822 65%, #0a0619 100%);
+  --seat-bg: #2a1c5c; --seat-border: 1px solid rgba(0, 240, 255, 0.6); }
+[data-skin="glass"] { --seat-bg: rgba(22, 28, 60, 0.82); --seat-border: 1px solid rgba(255, 255, 255, 0.4); }
+.plate { box-shadow: var(--shadow); }
+/* second pass, measured: seat vs felt-centre contrast >= ~1.5 */
+[data-skin="okx"] { --felt: radial-gradient(ellipse at 50% 42%, #181818 0%, #131313 60%, #0f0f0f 100%); --seat-bg: #3a3a3a; --seat-border: 1px solid #555555; --head-bg: #444444; }
+[data-skin="mono"] { --felt: radial-gradient(ellipse at 50% 42%, #e0e0e4 0%, #d6d6db 100%); }
+[data-skin="paper"] { --felt: radial-gradient(ellipse at 50% 42%, #dccd9f 0%, #d3c391 70%, #cbba86 100%); }
+[data-skin="neon"] { --seat-bg: #3d2c80; }
+
+/* Steam pixel font (Press Start 2P) is ~1 em wide per digit: numbers in tables and lists must be smaller than
+   in other skins or columns overflow (seen on a phone: 我的牌局 ledger pushed 盈亏 off screen) */
+[data-skin="steam"] .num { font-size: 0.7em; letter-spacing: 0; }
+[data-skin="steam"] table.data .num, [data-skin="steam"] .mg-row .num, [data-skin="steam"] .rv-row .num,
+[data-skin="steam"] .rv-title .num, [data-skin="steam"] .rp .num { font-size: 0.66em; }
+[data-skin="steam"] .st-tiles .stat > b { font-size: 14px; }
+[data-skin="steam"] table.data td { white-space: nowrap; }
+[data-skin="steam"] table.data td:first-child { white-space: normal; }

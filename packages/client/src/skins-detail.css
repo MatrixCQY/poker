@@ -1,0 +1,253 @@
+/* =============================================================================
+   Per-skin detail layer, loaded last. Each skin keeps its own corner radii and gets the small
+   signature touches of the design it follows (rings, bevels, glows, offsets), the way the Figgie
+   and Polymarket skins follow figgie.com / polymarket.com.
+   ============================================================================= */
+
+/* ---------- Vercel 极简白: Geist design system, measured on vercel.com ---------- */
+[data-skin="mono"] {
+  --page: #fafafa; --surface: #ffffff; --surface-2: #f2f2f2; --border: #ebebeb; --border-strong: #c9c9c9;
+  --ink-1: #171717; --ink-2: #4d4d4d; --ink-3: #8f8f8f;
+  --accent: #171717; --accent-ink: #ffffff;
+  --pos: #45a557; --neg: #e5484d; --warn: #ffb224;
+  --topbar-bg: rgba(255, 255, 255, 0.85); --topbar-ink: #171717; --thead-ink: #8f8f8f;
+  --felt: #ffffff; --felt-inner: 1px dashed #ebebeb;
+  --rail: 0; --rail-shadow: 0 0 0 1px #00000014, 0px 2px 2px #0000000a, 0px 8px 16px -4px #0000000a;
+  --seat-bg: #ffffff; --seat-border: 0; --head-bg: #f2f2f2; --head-ink: #4d4d4d;
+  --head-acting: #171717; --head-win: #45a557; --head-allin: #ffb224; --head-allin-ink: #171717;
+  --head-raise: #ebebeb; --head-raise-ink: #171717;
+  --suit-1: #e5484d; --suit-2: #e5484d;
+  --btn-fold-bg: #ffffff; --btn-fold-ink: #171717; --btn-fold-border: 0;
+  --btn-call-bg: #ffffff; --btn-call-ink: #171717; --btn-call-border: 0;
+  --btn-raise-bg: #171717; --btn-raise-ink: #ffffff; --btn-raise-border: 0;
+  --r-sm: 6px; --r-md: 8px; --r-lg: 12px; --r-btn: 999px;
+  --font-ui: "Geist Variable", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  --font-num: "Geist Mono Variable", "Geist Variable", "PingFang SC", monospace;
+  --font-head: var(--font-ui);
+  --font-display: "Geist Variable", "PingFang SC", sans-serif;
+  --font-mono: "Geist Mono Variable", Consolas, monospace;
+  --shadow: 0 0 0 1px #00000014, 0px 2px 2px #0000000a;
+  --pc-0: #006bff; --pc-1: #45a557; --pc-2: #e5484d; --pc-3: #f5a524; --pc-4: #8e4ec6; --pc-5: #12a594;
+}
+[data-skin="mono"] .topbar { -webkit-backdrop-filter: saturate(180%) blur(8px); backdrop-filter: saturate(180%) blur(8px); box-shadow: 0 1px 0 #ebebeb; border-bottom: 0; }
+[data-skin="mono"] .felt { background-image: radial-gradient(#00000012 1px, transparent 1px); background-size: 16px 16px; }
+[data-skin="mono"] .btn:not(.btn-primary), [data-skin="mono"] .act-fold, [data-skin="mono"] .act-call,
+[data-skin="mono"] input:not([type="range"]), [data-skin="mono"] select, [data-skin="mono"] .stat, [data-skin="mono"] .confirm {
+  border: 0; box-shadow: 0 0 0 1px #00000014, 0px 2px 2px #0000000a; }
+[data-skin="mono"] .btn, [data-skin="mono"] .act { font-weight: 500; }
+[data-skin="mono"] .act-raise { box-shadow: none; }
+[data-skin="mono"] table.data th { font-size: 12px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.02em; }
+[data-skin="mono"] .side { border-left: 0; box-shadow: -1px 0 0 #ebebeb; }
+[data-skin="mono"] .tab.on { border-bottom-color: #171717; }
+[data-skin="mono"] h1, [data-skin="mono"] .lobby-card h1 { letter-spacing: -0.04em; font-weight: 600; }
+
+/* ---------- OKX 终端: true blacks, white pill CTA, hairlines, tabular numbers ---------- */
+[data-skin="okx"] { --r-sm: 6px; --r-md: 10px; --r-lg: 12px; --r-btn: 999px; }
+[data-skin="okx"] .topbar { border-bottom: 1px solid #1f1f1f; }
+[data-skin="okx"] .btn, [data-skin="okx"] .act { font-weight: 500; }
+[data-skin="okx"] .act-raise { box-shadow: none; }
+[data-skin="okx"] .plate { box-shadow: 0 0 0 1px #4a4a4a, 0 8px 20px rgba(0, 0, 0, 0.6); }
+[data-skin="okx"] table.data th { font-weight: 400; font-size: 12px; color: #8f8f96; }
+[data-skin="okx"] .tab.on { border-bottom-color: #ffffff; }
+[data-skin="okx"] .num { font-variant-numeric: tabular-nums; }
+
+/* ---------- Solarized 纸感: Ethan Schoonover's palette, printed-page details ---------- */
+[data-skin="paper"] {
+  --page: #eee8d5; --surface: #fdf6e3; --ink-1: #073642; --ink-2: #586e75; --ink-3: #657b83;
+  --accent: #268bd2; --accent-ink: #fdf6e3; --warn: #b58900;
+  --btn-raise-bg: #268bd2; --btn-raise-ink: #fdf6e3; --btn-raise-border: 1px solid #268bd2;
+  --r-sm: 4px; --r-md: 6px; --r-lg: 8px; --r-btn: 6px;
+  --page-img: radial-gradient(#93a1a11f 1px, transparent 1px);
+}
+[data-skin="paper"] body { background-size: 6px 6px, auto; }
+[data-skin="paper"] .topbar { border-bottom: 1px solid #93a1a1; box-shadow: 0 2px 0 -1px #eee8d5, 0 3px 0 -1px #93a1a1; }
+[data-skin="paper"] .plate { box-shadow: 0 0 0 1px #93a1a1, 2px 3px 0 rgba(88, 110, 117, 0.18); }
+[data-skin="paper"] .stat, [data-skin="paper"] .confirm { box-shadow: 2px 3px 0 rgba(88, 110, 117, 0.18); }
+[data-skin="paper"] table.data th { font-variant: small-caps; letter-spacing: 0.04em; border-bottom: 1px solid #93a1a1; }
+[data-skin="paper"] table.data td { border-bottom-style: dotted; border-color: #93a1a1; }
+[data-skin="paper"] .feed-row.k-sys .what { font-style: italic; }
+[data-skin="paper"] .tab.on { border-bottom-color: #268bd2; }
+
+/* ---------- Steam 像素: hard corners, 3D pixel bevels, stepped shadows ---------- */
+[data-skin="steam"] { --r-sm: 0; --r-md: 2px; --r-lg: 2px; --r-btn: 2px; }
+[data-skin="steam"] .btn, [data-skin="steam"] .act, [data-skin="steam"] .seg-btn.on {
+  box-shadow: inset -3px -3px 0 rgba(0, 0, 0, 0.35), inset 3px 3px 0 rgba(255, 255, 255, 0.22), 0 3px 0 #000a; }
+[data-skin="steam"] .btn:active:not(:disabled), [data-skin="steam"] .act:active:not(:disabled) {
+  transform: translateY(3px); box-shadow: inset 3px 3px 0 rgba(0, 0, 0, 0.35); }
+[data-skin="steam"] .plate { box-shadow: 0 0 0 2px #000, inset 0 0 0 2px rgba(255, 255, 255, 0.12), 0 4px 0 #000a; }
+[data-skin="steam"] .stat, [data-skin="steam"] .confirm { border: 2px solid #000; box-shadow: inset 0 0 0 2px #2a4280, 0 4px 0 #000a; }
+[data-skin="steam"] .felt { image-rendering: pixelated; }
+[data-skin="steam"] .topbar { border-bottom: 3px solid #000; }
+[data-skin="steam"] .tab.on { border-bottom: 3px solid #f08a2e; }
+
+/* ---------- 经典赌场: walnut rail, gold leaf, embossed chips ---------- */
+[data-skin="felt"] {
+  --r-sm: 6px; --r-md: 10px; --r-lg: 14px; --r-btn: 999px;
+  --rail: 14px solid #4a2c17;
+  --rail-shadow: inset 0 0 0 2px rgba(212, 175, 55, 0.55), inset 0 10px 30px rgba(0, 0, 0, 0.55),
+    0 0 0 2px #2a170b, 0 18px 40px rgba(0, 0, 0, 0.7);
+}
+[data-skin="felt"] .felt { border-image: none; background-clip: padding-box; }
+[data-skin="felt"] .plate { box-shadow: 0 0 0 1px rgba(212, 175, 55, 0.55), 0 8px 18px rgba(0, 0, 0, 0.6); }
+[data-skin="felt"] .btn-primary, [data-skin="felt"] .act-raise {
+  background: linear-gradient(180deg, #ecd06f 0%, #d4af37 45%, #a8862a 100%); color: #1a1200; border: 0;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55), 0 4px 12px rgba(0, 0, 0, 0.5); }
+[data-skin="felt"] .stat, [data-skin="felt"] .confirm { box-shadow: 0 0 0 1px rgba(212, 175, 55, 0.35), 0 8px 20px rgba(0, 0, 0, 0.5); }
+[data-skin="felt"] table.data th { color: #d4af37; font-family: var(--font-display); font-weight: 700; letter-spacing: 0.03em; }
+[data-skin="felt"] .topbar { border-bottom: 1px solid rgba(212, 175, 55, 0.35); }
+[data-skin="felt"] .tab.on { border-bottom-color: #d4af37; }
+
+/* ---------- GG 移动扑克: glossy pill controls, bright table, bold numbers ---------- */
+[data-skin="gg"] .act, [data-skin="gg"] .btn-primary {
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0) 55%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 6px 14px rgba(0, 0, 0, 0.45); }
+[data-skin="gg"] .act-fold { --btn-fold-bg: #3a3a42; }
+[data-skin="gg"] .act-call { --btn-call-bg: #1fa463; --btn-call-ink: #fff; --btn-call-border: 0; }
+[data-skin="gg"] .plate { box-shadow: 0 0 0 1px #3a3a42, 0 8px 18px rgba(0, 0, 0, 0.55); }
+[data-skin="gg"] .pstack, [data-skin="gg"] .pot-num { font-weight: 800; }
+[data-skin="gg"] .felt { box-shadow: inset 0 0 0 6px #0f2440, inset 0 0 40px rgba(0, 0, 0, 0.45), 0 0 0 10px #1c1c20, 0 0 0 11px #3a3a42, 0 20px 50px #000a; }
+[data-skin="gg"] .tab.on { border-bottom-color: #e5243b; }
+
+/* ---------- 霓虹赛博: glow, scanlines, cyan hairlines ---------- */
+[data-skin="neon"] body::after { content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 1;
+  background: repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.025) 0 1px, transparent 1px 3px); }
+[data-skin="neon"] .pot-num, [data-skin="neon"] .pstack, [data-skin="neon"] h1 { text-shadow: 0 0 8px rgba(0, 240, 255, 0.55); }
+[data-skin="neon"] .btn-primary, [data-skin="neon"] .act-raise { box-shadow: 0 0 0 1px #00f0ff, 0 0 18px rgba(0, 240, 255, 0.55); }
+[data-skin="neon"] .act-fold { box-shadow: 0 0 12px rgba(255, 61, 127, 0.35); }
+[data-skin="neon"] .plate { box-shadow: 0 0 14px rgba(0, 240, 255, 0.25); }
+[data-skin="neon"] .seat.acting .plate { box-shadow: 0 0 0 1px #00f0ff, 0 0 24px rgba(0, 240, 255, 0.6); }
+[data-skin="neon"] .felt { box-shadow: 0 0 0 1px rgba(0, 240, 255, 0.6), 0 0 30px rgba(0, 240, 255, 0.25), inset 0 0 40px rgba(255, 43, 214, 0.12); }
+[data-skin="neon"] .topbar { border-bottom: 1px solid rgba(0, 240, 255, 0.45); box-shadow: 0 0 16px rgba(0, 240, 255, 0.18); }
+[data-skin="neon"] table.data th { text-transform: uppercase; letter-spacing: 0.08em; font-size: 11px; }
+[data-skin="neon"] .tab.on { border-bottom-color: #00f0ff; text-shadow: 0 0 6px #00f0ff; }
+
+/* ---------- 新粗野主义: 3px black outlines and hard offset shadows on everything, press-down ---------- */
+[data-skin="brutal"] .btn, [data-skin="brutal"] .act, [data-skin="brutal"] input:not([type="range"]), [data-skin="brutal"] select,
+[data-skin="brutal"] .stat, [data-skin="brutal"] .confirm, [data-skin="brutal"] .pot-box {
+  border: 3px solid #000; box-shadow: 4px 4px 0 #000; }
+[data-skin="brutal"] .btn:active:not(:disabled), [data-skin="brutal"] .act:active:not(:disabled) { transform: translate(4px, 4px); box-shadow: 0 0 0 #000; }
+[data-skin="brutal"] .side { border-left: 3px solid #000; }
+[data-skin="brutal"] .topbar { border-bottom: 3px solid #000; }
+[data-skin="brutal"] .felt { border: 4px solid #000; box-shadow: 8px 8px 0 #000; }
+[data-skin="brutal"] .pcard { box-shadow: 3px 3px 0 #000; border: 2px solid #000; }
+[data-skin="brutal"] table.data th { text-transform: uppercase; font-weight: 700; }
+[data-skin="brutal"] .tab.on { background: #ffd400; border-bottom: 3px solid #000; }
+[data-skin="brutal"] .btn, [data-skin="brutal"] .act { font-weight: 700; }
+
+/* ---------- visionOS 毛玻璃: blur, specular top edge, soft depth ---------- */
+[data-skin="glass"] .stat, [data-skin="glass"] .confirm, [data-skin="glass"] .plate, [data-skin="glass"] .pot-box {
+  -webkit-backdrop-filter: blur(24px) saturate(160%); backdrop-filter: blur(24px) saturate(160%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), inset 0 0 0 1px rgba(255, 255, 255, 0.12), 0 10px 30px rgba(0, 0, 0, 0.3); }
+[data-skin="glass"] .act, [data-skin="glass"] .btn { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 6px 18px rgba(0, 0, 0, 0.25); }
+[data-skin="glass"] .felt { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), inset 0 0 0 1px rgba(255, 255, 255, 0.14), 0 30px 60px rgba(0, 0, 0, 0.35); }
+[data-skin="glass"] .tab.on { border-bottom-color: #ffffff; }
+
+/* =============================================================================
+   Separation pass (measured on the live table): page / table / seats / side panel must each read as
+   their own layer. Colours come from each design's own palette; dark skins add an edge (ring or glow)
+   because dark fills alone cannot reach a high contrast ratio.
+   ============================================================================= */
+[data-skin="okx"] { --felt: radial-gradient(ellipse at 50% 42%, #262626 0%, #1e1e1e 60%, #181818 100%); --seat-bg: #3d3d3d; }
+[data-skin="okx"] .side { background: #121212; border-left: 1px solid #2a2a2a; }
+
+/* Polymarket: page #0c0e13, cards #1c1f27, raised #2d3037 / #45474e */
+[data-skin="poly"] { --felt: radial-gradient(ellipse at 50% 42%, #1f2229 0%, #1c1f27 70%, #191b22 100%); --seat-bg: #2d3037; --head-bg: #45474e;
+  --rail: 1px solid #2d3037; --rail-shadow: 0 0 0 1px rgba(255, 255, 255, 0.12), 0 2px 10px rgba(0, 0, 0, 0.1); }
+[data-skin="poly"] .side { background: #1c1f27; border-left: 1px solid #2d3037; }
+
+[data-skin="figgie"] { --felt: radial-gradient(ellipse at 50% 40%, #3f3290 0%, #33287a 70%, #2c2470 100%); }
+
+[data-skin="steam"] .side { background: #1c3062; border-left: 3px solid #000; }
+
+[data-skin="felt"] { --seat-bg: #22302a; --head-bg: #2c3d35; }
+[data-skin="felt"] .side { background: #17211c; border-left: 1px solid rgba(212, 175, 55, 0.35); }
+
+[data-skin="gg"] { --seat-bg: #26262c; --head-bg: #34343c; }
+[data-skin="gg"] .side { background: #1c1c20; border-left: 1px solid #3a3a42; }
+
+/* Vercel: background-200 #fafafa page, gray-200 #ebebeb table, background-100 #fff seats and panels */
+[data-skin="mono"] { --felt: #ebebeb; --felt-inner: 1px dashed #c9c9c9; }
+[data-skin="mono"] .felt { background-image: radial-gradient(#0000001a 1px, transparent 1px); background-size: 16px 16px; }
+[data-skin="mono"] .plate { box-shadow: 0 0 0 1px #00000014, 0px 2px 2px #0000000a, 0px 8px 16px -4px #0000001a; }
+[data-skin="mono"] .side { background: #ffffff; }
+
+[data-skin="neon"] { --felt: radial-gradient(ellipse at 50% 45%, #2a1866 0%, #1e1150 65%, #160c3c 100%); }
+[data-skin="neon"] .side { background: #1a1036; border-left: 1px solid rgba(0, 240, 255, 0.45); }
+
+/* visionOS: frosted panes are lighter than what is behind them */
+[data-skin="glass"] { --felt: rgba(255, 255, 255, 0.07); --seat-bg: rgba(255, 255, 255, 0.18); --head-bg: rgba(255, 255, 255, 0.16); }
+[data-skin="glass"] .side { background: rgba(8, 10, 24, 0.55); border-left: 1px solid rgba(255, 255, 255, 0.22); }
+
+/* ---------- seat / hand controls by meaning: tinted fill, same-hue text and edge, from each skin's palette ---------- */
+.buy-slot { margin-left: auto; display: flex; }
+[data-layout="land"] .interact-bar { right: 8px; pointer-events: none; }
+[data-layout="land"] .interact-bar > * { pointer-events: auto; }
+.tone-buy { --tone: var(--pos); }
+.tone-show { --tone: var(--pc-0); }
+.tone-rabbit { --tone: var(--pc-4); }
+.tone-away { --tone: var(--warn); }
+.tone-leave { --tone: var(--neg); }
+[data-skin] .dock .btn.tone, [data-skin] .interact-bar .btn.tone {
+  color: color-mix(in srgb, var(--tone) 80%, var(--ink-1));
+  background: color-mix(in srgb, var(--tone) 14%, var(--surface));
+  border: 1px solid color-mix(in srgb, var(--tone) 50%, transparent); }
+[data-skin] .dock .btn.tone[aria-pressed="true"] { color: #fff; background: var(--tone); border-color: var(--tone); }
+
+/* hand-actions row: 暂离 pinned left, 离座 pinned right, the rest centred between them */
+.dock-status.with-seat .seat-l { margin-right: auto; }
+.dock-status.with-seat .seat-r { margin-left: auto; }
+
+/* =============================================================================
+   Floating panels (learned from figgie.com): the side panel is a card lifted off the page with a
+   gap, rounded corners and a shadow, not a strip glued on with a hairline; the top bar casts a
+   shadow instead of drawing a line. Steam / brutal keep their thick black edges (that is their look).
+   ============================================================================= */
+.app:not([data-layout="land"]):not([data-layout="port"]) .side {
+  margin: 10px 10px 10px 0; border-radius: var(--r-lg); overflow: hidden; border: 0;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.3), 0 12px 32px rgba(0, 0, 0, 0.18); }
+[data-skin="mono"] .app:not([data-layout="land"]):not([data-layout="port"]) .side { box-shadow: 0 0 0 1px #00000014, 0px 2px 2px #0000000a, 0px 8px 16px -4px #0000000a; }
+[data-skin="poly"] .app:not([data-layout="land"]):not([data-layout="port"]) .side { box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.12), 0 2px 10px rgba(0, 0, 0, 0.3); }
+[data-skin="neon"] .app:not([data-layout="land"]):not([data-layout="port"]) .side { box-shadow: 0 0 0 1px rgba(0, 240, 255, 0.45), 0 0 24px rgba(0, 240, 255, 0.2); }
+[data-skin="felt"] .app:not([data-layout="land"]):not([data-layout="port"]) .side { box-shadow: 0 0 0 1px rgba(212, 175, 55, 0.4), 0 12px 32px rgba(0, 0, 0, 0.5); }
+[data-skin="glass"] .app:not([data-layout="land"]):not([data-layout="port"]) .side { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), inset 0 0 0 1px rgba(255, 255, 255, 0.16), 0 12px 32px rgba(0, 0, 0, 0.3); }
+[data-skin="steam"] .app:not([data-layout="land"]):not([data-layout="port"]) .side { border: 3px solid #000; box-shadow: 0 4px 0 #000a; }
+[data-skin="brutal"] .app:not([data-layout="land"]):not([data-layout="port"]) .side { border: 3px solid #000; box-shadow: 6px 6px 0 #000; }
+[data-skin]:not([data-skin="steam"]):not([data-skin="brutal"]) .topbar { border-bottom: 0; box-shadow: 0 2px 5px rgba(0, 0, 0, 0.25); }
+[data-skin="mono"] .topbar { box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06); }
+[data-skin="neon"] .topbar { box-shadow: 0 0 16px rgba(0, 240, 255, 0.18), 0 2px 5px rgba(0, 0, 0, 0.4); }
+
+/* ---------- Anthropic 象牙: ivory page, slate table, hairline borders, no drop shadows on controls ---------- */
+[data-skin="anth"] body, [data-skin="anth"] button, [data-skin="anth"] input, [data-skin="anth"] select { letter-spacing: 0.01em; }
+[data-skin="anth"] .topbar { border-bottom: 0; box-shadow: 0 1px 0 #e8e6dc; }
+[data-skin="anth"] .app:not([data-layout="land"]):not([data-layout="port"]) .side {
+  background: #faf9f5; box-shadow: 0 0 0 1px #dedcd1, 0 1px 2px rgba(20, 20, 19, 0.06); }
+[data-skin="anth"] .side { background: #faf9f5; }
+[data-skin="anth"] .btn, [data-skin="anth"] .act { font-weight: 500; box-shadow: none; transition: border-color 0.2s ease-in-out, background-color 0.2s ease-in-out, color 0.2s ease-in-out; }
+[data-skin="anth"] .btn:not(.btn-primary):not(.act):not(.tone):not(.is-on) { background: #f5f4ed; border: 1px solid #e8e6dc; color: #3d3d3a; }
+[data-skin="anth"] .btn:not(.btn-primary):not(.act):not(.tone):not(.is-on):hover:not(:disabled) { background: #e8e6dc; border-color: #dedcd1; color: #141413; }
+[data-skin="anth"] .act-call:hover:not(:disabled) { background: #dedcd1; color: #141413; }
+[data-skin="anth"] .act-fold:hover:not(:disabled) { background: #e8e6dc; color: #141413; }
+[data-skin="anth"] .btn-primary:hover:not(:disabled), [data-skin="anth"] .act-raise:hover:not(:disabled) { background: #30302e; border-color: #30302e; }
+[data-skin="anth"] input:not([type="range"]), [data-skin="anth"] select { background: #f5f4ed; border: 1px solid #e8e6dc; border-radius: 8px; color: #141413; }
+[data-skin="anth"] .stat, [data-skin="anth"] .confirm { background: #f5f4ed; border: 1px solid #e8e6dc; box-shadow: none; }
+[data-skin="anth"] .confirm { border-radius: 16px; background: #faf9f5; }
+[data-skin="anth"] .plate { box-shadow: 0 0 0 1px #dedcd1, 0 6px 16px rgba(0, 0, 0, 0.35); }
+[data-skin="anth"] h1, [data-skin="anth"] .lobby-card h1 { font-family: var(--font-display); font-weight: 400; letter-spacing: -0.01em; }
+[data-skin="anth"] table.data th { font-family: var(--font-mono); font-size: 11px; font-weight: 400; letter-spacing: 0.018em; text-transform: uppercase; }
+[data-skin="anth"] table.data td { border-color: #e8e6dc; }
+[data-skin="anth"] .tab.on { border-bottom-color: #141413; }
+
+/* top bar icons: emoji / disc glyphs by default; anth swaps in line icons on 8px-corner square buttons
+   (anthropic.com header: tertiary #f5f4ed / #e8e6dc / #3d3d3a, 20px glyphs; text buttons are full pills, 8px 16px) */
+.icon-btn .ic-line, .pause-btn .pb-line { display: none; }
+[data-skin="anth"] .icon-btn .ic-text, [data-skin="anth"] .pause-btn .pb-disc { display: none; }
+[data-skin="anth"] .icon-btn .ic-line, [data-skin="anth"] .pause-btn .pb-line { display: block; }
+[data-skin="anth"] .topbar .btn-sm { height: 30px; padding: 0 16px; font-size: 13px; border-radius: 999px; }
+[data-skin="anth"] .topbar .icon-btn, [data-skin="anth"] .topbar .pause-btn {
+  width: 30px; height: 30px; padding: 0; border-radius: 8px; display: inline-grid; place-items: center;
+  background: #f5f4ed; border: 1px solid #e8e6dc; color: #3d3d3a; transform: none; }
+[data-skin="anth"] .topbar .pause-btn svg { width: 18px; height: 18px; }
+[data-skin="anth"] .topbar .pause-btn:hover, [data-skin="anth"] .topbar .icon-btn:hover { background: #e8e6dc; border-color: #dedcd1; color: #141413; }
+[data-skin="anth"] .topbar .pause-btn.on { background: #141413; border-color: #141413; color: #faf9f5; }
+[data-skin="anth"] .more-menu .icon-btn { width: 100%; place-items: center start; padding: 0 10px; }
+[data-skin="anth"] .topbar .brand-mark.sm { background: none; color: #141413; border-radius: 0; width: auto; font-size: 22px; }

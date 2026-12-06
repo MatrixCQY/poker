@@ -1,0 +1,14 @@
+# DOMAIN=poker.example.com  -> automatic HTTPS (Let's Encrypt), wss:// for the game socket
+# DOMAIN=:80                -> plain HTTP on the server's IP (testing without a domain)
+{$DOMAIN} {
+	encode zstd gzip
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		X-Frame-Options "SAMEORIGIN"
+		-Server
+	}
+	# WebSocket upgrades are proxied transparently
+	reverse_proxy poker:8080
+}

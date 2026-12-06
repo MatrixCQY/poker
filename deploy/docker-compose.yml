@@ -1,0 +1,33 @@
+services:
+  poker:
+    build: ..
+    restart: unless-stopped
+    environment:
+      # only pages served from this origin may open the game socket
+      ALLOWED_ORIGINS: ${PUBLIC_ORIGIN}
+      TRUST_PROXY: "1"
+      MAX_CONNS_PER_IP: ${MAX_CONNS_PER_IP:-30}
+      ROOM_TTL_HOURS: ${ROOM_TTL_HOURS:-168}
+    volumes:
+      - poker-data:/data
+    expose:
+      - "8080"
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    depends_on:
+      - poker
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      DOMAIN: ${DOMAIN}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+volumes:
+  poker-data:
+  caddy-data:
+  caddy-config:

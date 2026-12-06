@@ -1,0 +1,12 @@
+{
+  "name": "@poker/cf",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "npm --prefix ../client run build && wrangler deploy"
+  },
+  "dependencies": { "@poker/core": "*" },
+  "devDependencies": { "wrangler": "4.162.0", "@cloudflare/workers-types": "^4" }
+}

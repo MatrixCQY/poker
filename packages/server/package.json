@@ -1,0 +1,2 @@
+{ "name": "@poker/server", "version": "0.1.0", "private": true, "type": "module", "exports": { ".": "./src/server.ts" },
+  "dependencies": { "@poker/core": "*", "ws": "^8.18.0" } }

@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Poker</string>
+    <string name="title_activity_main">Poker</string>
+    <string name="package_name">org.matrixcqy.poker</string>
+    <string name="custom_url_scheme">org.matrixcqy.poker</string>
+</resources>
