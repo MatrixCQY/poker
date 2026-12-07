@@ -14,7 +14,7 @@ const ROOM_ID = /^\d{6}$/;
 const json = (data: unknown, status = 200) =>
   new Response(JSON.stringify(data), { status, headers: { "content-type": "application/json", "cache-control": "no-store" } });
 
-const stub = (env: Env, roomId: string) => env.ROOMS.get(env.ROOMS.idFromName(roomId));
+const stub = (env: Env, roomId: string) => env.ROOMS.get(env.ROOMS.idFromName(roomId), { locationHint: "apac" });
 
 // Room creation budget per client IP, counted in one Durable Object per IP (see limiter-do.ts)
 async function mayCreate(env: Env, ip: string): Promise<boolean> {
@@ -41,11 +41,24 @@ async function fanOut(env: Env, req: Request, path: "/summary" | "/hands"): Prom
     return typeof r.token === "string" && r.token.length <= 64 && typeof r.roomId === "string" && ROOM_ID.test(r.roomId)
       ? [{ token: r.token, roomId: r.roomId }] : [];
   });
-  const rooms = await Promise.all(asks.map(async ({ token, roomId }) => {
-    const res = await stub(env, roomId).fetch(`https://room${path}`, { method: "POST", body: JSON.stringify({ token, since }) });
-    return res.ok ? ((await res.json()) as { room: unknown }).room : null;
+  const rooms: unknown[] = [];
+  const gone: string[] = [];
+  await Promise.allSettled(asks.map(async ({ token, roomId }) => {
+    try {
+      const res = await stub(env, roomId).fetch(`https://room${path}`, {
+        method: "POST",
+        body: JSON.stringify({ token, since }),
+        signal: AbortSignal.timeout(4000),
+      });
+      if (!res.ok) return;
+      const data = (await res.json()) as { room: unknown };
+      if (data.room) rooms.push(data.room);
+      else gone.push(token);
+    } catch {
+      // ignore transient RPC timeout / disconnect so one bad DO never 500s the whole batch
+    }
   }));
-  return json({ rooms: rooms.filter(Boolean) });
+  return json({ rooms, gone });
 }
 
 export default {

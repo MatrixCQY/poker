@@ -505,6 +505,7 @@ function Dock({ live, conn, isHost, buySlot }: { live: Live; conn: Connection; i
   const iAmReady = !!between && v.mySeat >= 0 && between.ready.includes(v.mySeat);
   const iAmAwaited = !!between && v.mySeat >= 0 && (between.ready.includes(v.mySeat) || between.waiting.includes(v.mySeat));
   const [sentTurn, setSentTurn] = useState(-1);
+  useEffect(() => { setSentTurn(-1); }, [live.ackFailSeq]);
   const locked = sentTurn === v.turnSeq;
   const [raiseTo, setRaiseTo] = useState(0);
   /** what the player is typing in the amount box; clamped only on blur / Enter so multi-digit input works */

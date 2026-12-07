@@ -72,6 +72,7 @@ export interface LedgerRow {
 
 export class HandRecorder {
   records: HandRecord[] = [];
+  dirtyHands = new Set<number>();
   private cur: HandRecord | null = null;
   private street: Street = "preflop";
   max = 300;
@@ -125,7 +126,11 @@ export class HandRecorder {
             p.handName = e.result.handNames[p.seat] ?? null;
           }
           this.records.push(r);
-          if (this.records.length > this.max) this.records.shift();
+          this.dirtyHands.add(r.handNo);
+          if (this.records.length > this.max) {
+            const dropped = this.records.shift();
+            if (dropped) this.dirtyHands.delete(dropped.handNo);
+          }
           this.cur = null;
           break;
         }
@@ -137,7 +142,10 @@ export class HandRecorder {
   markShown(handNo: number, seat: number, which: number[]) {
     const r = this.records.find((x) => x.handNo === handNo);
     const p = r?.players.find((x) => x.seat === seat);
-    if (p) p.shown = [...new Set([...(p.shown ?? []), ...which])].sort();
+    if (p) {
+      p.shown = [...new Set([...(p.shown ?? []), ...which])].sort();
+      this.dirtyHands.add(handNo);
+    }
   }
 
   /** persistence: includes the in-progress hand so a restart mid-hand keeps its record */
@@ -154,8 +162,9 @@ export class HandRecorder {
 }
 
 /** What `viewerId` may see: own hole cards always, others only if shown down. Newest first. */
-export function historyFor(records: readonly HandRecord[], viewerId: string | null, limit = 50): HandRecord[] {
-  return records.slice(-limit).reverse().map((r) => ({
+export function historyFor(records: readonly HandRecord[], viewerId: string | null, limit = 50, sinceHandNo?: number): HandRecord[] {
+  const src = sinceHandNo !== undefined ? records.filter((r) => r.handNo > sinceHandNo) : records;
+  return src.slice(-limit).reverse().map((r) => ({
     ...r,
     players: r.players.map((p) => ({
       ...p,

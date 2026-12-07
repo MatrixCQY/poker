@@ -56,7 +56,7 @@ export class PokerServer {
 
   constructor(opts: ServerOptions) {
     this.opts = {
-      host: "0.0.0.0", timing: DEFAULT_TIMING, idleTimeoutMs: 10_000, allowedOrigins: [], trustProxy: false,
+      host: "0.0.0.0", timing: DEFAULT_TIMING, idleTimeoutMs: 25_000, allowedOrigins: [], trustProxy: false,
       maxConnsPerIp: 30, msgBurst: 60, msgPerSec: 30, maxRooms: 5000, roomTtlMs: 7 * 24 * 3600_000, ...opts,
     };
     this.load();
@@ -170,23 +170,25 @@ export class PokerServer {
   private hands(req: IncomingMessage, res: import("node:http").ServerResponse) {
     this.readTokens(req, res, (tokens, body) => {
       const since = typeof body.since === "number" ? body.since : 0;
+      const gone: string[] = [];
       const rooms = tokens.flatMap((token) => {
         const sess = this.sessions.get(token);
         const room = sess && this.rooms.get(sess.roomId);
-        if (!sess || !room) return [];
+        if (!sess || !room) { gone.push(token); return []; }
         const hands = historyFor(room.recorder.records, sess.playerId, room.recorder.max).filter((h) => h.endedAt > since);
         return [{ token, roomId: room.id, me: sess.playerId, hands }];
       });
-      this.sendJson(req, res, { rooms });
+      this.sendJson(req, res, { rooms, gone });
     });
   }
 
   private summary(req: IncomingMessage, res: import("node:http").ServerResponse) {
     this.readTokens(req, res, (tokens) => {
+      const gone: string[] = [];
       const rooms = tokens.flatMap((token) => {
         const sess = this.sessions.get(token);
         const room = sess && this.rooms.get(sess.roomId);
-        if (!sess || !room) return [];
+        if (!sess || !room) { gone.push(token); return []; }
         const info = room.roomInfo();
         return [{
           token, roomId: room.id, me: sess.playerId, createdAt: room.createdAt, running: room.running,
@@ -194,7 +196,7 @@ export class PokerServer {
           online: [...room.players.values()].filter((p) => p.clients.size > 0).length,
         }];
       });
-      this.sendJson(req, res, { rooms });
+      this.sendJson(req, res, { rooms, gone });
     });
   }
 

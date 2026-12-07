@@ -12,7 +12,7 @@
  *   (free plan: 100,000 rows written / day).
  */
 import { DurableObject } from "cloudflare:workers";
-import { historyFor, parseClientMsg, type ClientMsg, type ServerMsg, type TableSettings } from "@poker/core";
+import { historyFor, parseClientMsg, type ClientMsg, type HandRecord, type ServerMsg, type TableSettings } from "@poker/core";
 import { DEFAULT_TIMING, Room, type Client, type Player, type RoomSnapshot } from "../../server/src/room.ts";
 import { greet, handleRoomMsg, joinRefusal } from "../../server/src/dispatch.ts";
 import type { Env } from "./worker.ts";
@@ -24,6 +24,9 @@ interface Att { roomId: string; create: boolean; playerId: string | null; at: nu
 const SAVE_MS = 1000;
 const ROOM_TTL_MS = 7 * 24 * 3600_000; // untouched rooms delete themselves
 const STALE_MS = 30_000; // no heartbeat for this long: the socket is dead even if the runtime hasn't noticed
+const STALE_REPLACE_MS = 8_000;
+const MAX_SOCKETS_PER_PLAYER = 3;
+const SWEEP_INTERVAL_MS = 5_000;
 const MAX_ROW = 1_900_000;
 const BURST = 60;
 const PER_SEC = 30;
@@ -35,13 +38,37 @@ export class PokerRoom extends DurableObject<Env> {
   private alarmSet = false;
   /** per-socket message budget (token bucket, in memory: a wake-up simply starts it full again) */
   private budget = new WeakMap<WebSocket, { tokens: number; at: number; strikes: number }>();
+  private lastActivity = new WeakMap<WebSocket, number>();
+  private lastSweep = 0;
 
   constructor(ctx: DurableObjectState, env: Env) {
     super(ctx, env);
     ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair("ping", "pong"));
     ctx.storage.sql.exec("CREATE TABLE IF NOT EXISTS kv (k TEXT PRIMARY KEY, v TEXT)");
+    ctx.storage.sql.exec("CREATE TABLE IF NOT EXISTS hands (hand_no INTEGER PRIMARY KEY, v TEXT NOT NULL)");
     const row = ctx.storage.sql.exec<{ v: string }>("SELECT v FROM kv WHERE k = 'room'").toArray()[0];
-    if (row) this.adopt(Room.restore(JSON.parse(row.v) as RoomSnapshot, DEFAULT_TIMING), true);
+    if (row) {
+      const snap = JSON.parse(row.v) as RoomSnapshot;
+      const handRows = ctx.storage.sql.exec<{ v: string }>("SELECT v FROM hands ORDER BY hand_no ASC").toArray();
+      const legacyRecords = snap.history?.records ?? [];
+      if (handRows.length > 0) {
+        const merged = new Map<number, HandRecord>();
+        for (const r of legacyRecords) merged.set(r.handNo, r);
+        for (const hr of handRows) {
+          const rec = JSON.parse(hr.v) as HandRecord;
+          merged.set(rec.handNo, rec);
+        }
+        const records = [...merged.values()].sort((a, b) => a.handNo - b.handNo).slice(-300);
+        snap.history = { records, cur: snap.history?.cur ?? null, street: snap.history?.street ?? "preflop" };
+      } else if (legacyRecords.length > 0) {
+        ctx.storage.transactionSync(() => {
+          for (const r of legacyRecords) {
+            ctx.storage.sql.exec("INSERT OR REPLACE INTO hands (hand_no, v) VALUES (?, ?)", r.handNo, JSON.stringify(r));
+          }
+        });
+      }
+      this.adopt(Room.restore(snap, DEFAULT_TIMING), true);
+    }
     // one line per construction (first use, wake from hibernation, restart): `wrangler tail` shows how often rooms wake
     console.log(`PokerRoom constructed: room=${this.room?.id ?? "-"} sockets=${ctx.getWebSockets().length}`);
   }
@@ -81,14 +108,24 @@ export class PokerRoom extends DurableObject<Env> {
   private save() {
     const room = this.room;
     if (!room) return;
-    let data = JSON.stringify(room.snapshot());
-    if (data.length > MAX_ROW) {
-      // never let the row limit lose the whole room: keep fewer hand records instead
-      room.recorder.records = room.recorder.records.slice(-100);
-      data = JSON.stringify(room.snapshot());
-      console.warn(`room ${room.id}: snapshot trimmed to ${data.length} bytes`);
-    }
-    this.ctx.storage.sql.exec("INSERT OR REPLACE INTO kv (k, v) VALUES ('room', ?)", data);
+    this.ctx.storage.transactionSync(() => {
+      if (room.recorder.dirtyHands.size > 0) {
+        const byNo = new Map(room.recorder.records.map((h) => [h.handNo, h]));
+        for (const handNo of room.recorder.dirtyHands) {
+          const rec = byNo.get(handNo);
+          if (rec) this.ctx.storage.sql.exec("INSERT OR REPLACE INTO hands (hand_no, v) VALUES (?, ?)", handNo, JSON.stringify(rec));
+        }
+        room.recorder.dirtyHands.clear();
+        if (room.recorder.records.length >= room.recorder.max) {
+          this.ctx.storage.sql.exec("DELETE FROM hands WHERE hand_no < ?", room.recorder.records[0].handNo);
+        }
+      }
+      const snap = room.snapshot();
+      const light: RoomSnapshot = { ...snap, history: snap.history ? { ...snap.history, records: [] } : undefined };
+      const data = JSON.stringify(light);
+      if (data.length > MAX_ROW) console.warn(`room ${room.id}: lightweight snapshot is ${data.length} bytes`);
+      this.ctx.storage.sql.exec("INSERT OR REPLACE INTO kv (k, v) VALUES ('room', ?)", data);
+    });
     if (!this.alarmSet) { this.alarmSet = true; void this.ctx.storage.setAlarm(Date.now() + ROOM_TTL_MS); }
   }
 
@@ -159,9 +196,10 @@ export class PokerRoom extends DurableObject<Env> {
   // ------------------------------------------------------------ WebSocket events
   async webSocketMessage(ws: WebSocket, raw: string | ArrayBuffer): Promise<void> {
     if (typeof raw !== "string") return;
-    if (raw === "ping") { ws.send("pong"); return; } // normally answered by the runtime
+    if (raw === "ping") { this.lastActivity.set(ws, Date.now()); ws.send("pong"); return; } // normally answered by the runtime
     const a = ws.deserializeAttachment() as Att | null;
     if (!a) { ws.close(1011, "no attachment"); return; }
+    this.lastActivity.set(ws, Date.now());
     if (!this.allow(ws)) return;
     let parsed: unknown;
     try { parsed = JSON.parse(raw); } catch { return; }
@@ -184,7 +222,7 @@ export class PokerRoom extends DurableObject<Env> {
       console.error("handler error", msg.t, e);
       send({ t: "error", code: "internal", message: "服务器内部错误" });
     }
-    this.sweep();
+    if (Date.now() - this.lastSweep >= SWEEP_INTERVAL_MS) this.sweep();
   }
 
   private hello(ws: WebSocket, a: Att, msg: Extract<ClientMsg, { t: "hello" }>) {
@@ -198,6 +236,7 @@ export class PokerRoom extends DurableObject<Env> {
       send({ t: "welcome", token: old.token, playerId: old.playerId, roomId: this.room.id, resumed: true });
       this.room.attach(old, this.client(ws));
       greet(this.room, old, send);
+      this.sweepPlayer(old.playerId, ws);
       return;
     }
     // 2) new player: create the room (first socket of a fresh id) or join it
@@ -235,13 +274,47 @@ export class PokerRoom extends DurableObject<Env> {
     if (p && this.room) this.room.detach(p, this.client(ws));
   }
 
+  private lastSeen(ws: WebSocket, a: Att | null): number {
+    return Math.max(
+      this.ctx.getWebSocketAutoResponseTimestamp(ws)?.getTime() ?? 0,
+      this.lastActivity.get(ws) ?? 0,
+      a?.at ?? 0,
+    );
+  }
+
+  /** evict stale or excess older sockets for a resuming player without interrupting active sibling tabs */
+  private sweepPlayer(playerId: string, keep: WebSocket) {
+    const now = Date.now();
+    const active: { ws: WebSocket; a: Att; seen: number }[] = [];
+    for (const ws of this.ctx.getWebSockets()) {
+      if (ws === keep) continue;
+      const a = ws.deserializeAttachment() as Att | null;
+      if (!a || a.playerId !== playerId) continue;
+      const seen = this.lastSeen(ws, a);
+      if (now - seen > STALE_REPLACE_MS) {
+        this.leave(ws, a);
+        try { ws.close(1001, "replaced"); } catch { /* already gone */ }
+      } else {
+        active.push({ ws, a, seen });
+      }
+    }
+    if (active.length + 1 > MAX_SOCKETS_PER_PLAYER) {
+      active.sort((u, v) => u.seen - v.seen);
+      while (active.length + 1 > MAX_SOCKETS_PER_PLAYER) {
+        const victim = active.shift()!;
+        this.leave(victim.ws, victim.a);
+        try { victim.ws.close(1001, "replaced"); } catch { /* already gone */ }
+      }
+    }
+  }
+
   /** close sockets whose heartbeat stopped (phone asleep, NAT dropped the flow) */
   private sweep() {
     const now = Date.now();
+    this.lastSweep = now;
     for (const ws of this.ctx.getWebSockets()) {
       const a = ws.deserializeAttachment() as Att | null;
-      const beat = this.ctx.getWebSocketAutoResponseTimestamp(ws)?.getTime() ?? 0;
-      if (now - Math.max(beat, a?.at ?? 0) > STALE_MS) {
+      if (now - this.lastSeen(ws, a) > STALE_MS) {
         if (a) this.leave(ws, a);
         try { ws.close(1001, "heartbeat lost"); } catch { /* already gone */ }
       }

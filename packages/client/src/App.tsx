@@ -31,9 +31,10 @@ export interface Live {
   history: HandRecord[];
   /** the event batch that came with the latest snapshot (drives staging + animations) */
   batch: { seq: number; events: GameEvent[] };
+  ackFailSeq: number;
 }
 
-const EMPTY: Live = { view: null, room: null, status: "closed", rtt: 0, log: [], error: null, history: [], batch: { seq: 0, events: [] } };
+const EMPTY: Live = { view: null, room: null, status: "closed", rtt: 0, log: [], error: null, history: [], batch: { seq: 0, events: [] }, ackFailSeq: 0 };
 let logSeq = 0;
 
 export function App() {
@@ -87,8 +88,13 @@ export function App() {
         const tok = browserKV.get("poker.token");
         if (tok && room) rememberRoom(room.roomId, tok, name || "玩家");
         setLive((l) => ({
-        ...l, view, room, error: null, batch: events.length ? { seq: l.batch.seq + 1, events } : l.batch,
-        log: [...events.flatMap((e) => describe(e, view, serverTime)).reverse(), ...l.log].slice(0, 200),
+          ...l,
+          view,
+          room,
+          error: null,
+          history: l.room && room && l.room.roomId !== room.roomId ? [] : l.history,
+          batch: events.length ? { seq: l.batch.seq + 1, events } : l.batch,
+          log: [...events.flatMap((e) => describe(e, view, serverTime)).reverse(), ...l.log].slice(0, 200),
         }));
       },
       onStatus: (status, { rtt }) => setLive((l) => ({ ...l, status, rtt })),
@@ -98,17 +104,25 @@ export function App() {
         if (code === "need_password" || code === "bad_password") setNeedPw(true);
         setLive((l) => ({ ...l, error: ERRORS[code] ?? message ?? code }));
       },
-      onHistory: (history) => setLive((l) => ({ ...l, history })),
+      onAck: (_reqId, ok, error) => {
+        if (ok) return;
+        setLive((l) => ({
+          ...l,
+          ackFailSeq: l.ackFailSeq + 1,
+          error: error && error !== "stale_turn" && error !== "not_your_turn" ? (ERRORS[error] ?? error) : l.error,
+        }));
+      },
+      onHistory: (hands, since) => setLive((l) => {
+        if (since === undefined) return { ...l, history: hands };
+        const byNo = new Map(l.history.map((h) => [h.handNo, h]));
+        for (const h of hands) byNo.set(h.handNo, h);
+        const merged = [...byNo.values()].sort((a, b) => b.handNo - a.handNo).slice(0, 200);
+        return { ...l, history: merged };
+      }),
       onChat: (m) => setLive((l) => (l.log.some((x) => x.kind === "chat" && x.at === m.at && x.text === m.text) ? l
         : { ...l, log: [{ id: logSeq++, at: m.at, kind: "chat" as const, seat: m.seat, who: m.from, text: m.text }, ...l.log].slice(0, 200) })),
     });
   };
-
-  // keep the hand history fresh: refetch whenever a new hand finishes (and after reconnects)
-  const lastHand = live.room?.lastHandNo ?? 0;
-  useEffect(() => {
-    if (live.status === "online") connRef.current?.send({ t: "history", limit: 100 });
-  }, [lastHand, live.status]);
 
   useEffect(() => {
     if (browserKV.get("poker.token")) connect({});
@@ -195,7 +209,7 @@ export function App() {
               <button className="btn" onClick={() => setPage({ kind: "stats" })}>个人数据</button>
             </div>
           )}
-          <MyGames onResume={resume} />
+          {live.status === "closed" && !browserKV.get("poker.token") && <MyGames onResume={resume} />}
           {/* Android phone browsers get the app; hidden inside the app itself and on desktop */}
           {/Android/i.test(navigator.userAgent) && !(window as unknown as { Capacitor?: unknown }).Capacitor && (
             <a className="btn apk-link" href="/poker.apk" download="poker.apk">下载安卓 App</a>
@@ -271,6 +285,7 @@ const ERRORS: Record<string, string> = {
   no_room: "房间不存在", seat_taken: "座位已被占用", in_hand: "当前这手牌结束后才能操作", not_host: "只有房主可以操作",
   stack_full: "筹码已满，无需补码", not_seated: "你还没有入座",
   paused: "已暂停，继续后再操作", not_solo: "只有你一个真人玩家（其余都是机器人）时才能暂停",
+  stale_turn: "局面已更新，请重新操作", illegal_action: "该操作当前不可用",
 };
 
 const KIND: Record<string, string> = { fold: "弃牌", check: "过牌", call: "跟注", raise: "加注" };

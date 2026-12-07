@@ -35,7 +35,7 @@ export function handleRoomMsg(room: Room, p: Player, msg: RoomMsg, send: (m: Ser
     case "chat": err = room.chat(p, msg.text); break;
     case "emote": err = room.emote(p, msg.id); break;
     case "throw": err = room.throwProp(p, msg.target, msg.id); break;
-    case "history": send({ t: "history", hands: room.history(p, msg.limit) }); return;
+    case "history": send({ t: "history", hands: room.history(p, msg.limit, msg.since), ...(msg.since !== undefined ? { since: msg.since } : {}) }); return;
   }
   if (err) send({ t: "error", code: err, message: err });
 }

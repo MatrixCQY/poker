@@ -11,7 +11,7 @@ const cashSigned = (chips: number, rate: number) => {
   return x > 0 ? "+" + fmtCash(x) : x < 0 ? "\u2212" + fmtCash(-x) : "$0.00";
 };
 
-export interface SavedRoom { roomId: string; token: string; name: string; firstSeen: number; lastSeen: number }
+export interface SavedRoom { roomId: string; token: string; name: string; firstSeen: number; lastSeen: number; expired?: boolean }
 interface Summary {
   token: string; roomId: string; me: string; createdAt: number; running: boolean; hands: number;
   config: TableConfig; ledger: LedgerRow[]; online: number;
@@ -29,12 +29,25 @@ export function rememberRoom(roomId: string, token: string, name: string) {
   const now = Date.now();
   // called on every state push: only touch storage when something changed or every 30s
   const key = `${roomId}:${token}:${name}`;
-  if (lastWrite.key === key && now - lastWrite.at < 30_000) return;
+  const all = loadRooms();
+  const prev = all.find((r) => r.token === token);
+  if (!prev?.expired && lastWrite.key === key && now - lastWrite.at < 30_000) return;
   lastWrite = { key, at: now };
-  const rooms = loadRooms().filter((r) => r.token !== token);
-  const prev = loadRooms().find((r) => r.token === token);
+  const rooms = all.filter((r) => r.token !== token);
   rooms.unshift({ roomId, token, name, firstSeen: prev?.firstSeen ?? now, lastSeen: now });
   browserKV.set(KEY, JSON.stringify(rooms.slice(0, 50)));
+}
+
+export function markRoomsExpired(tokens: string[]) {
+  if (!tokens.length) return;
+  const gone = new Set(tokens);
+  const rooms = loadRooms();
+  let changed = false;
+  const next = rooms.map((r) => {
+    if (gone.has(r.token) && !r.expired) { changed = true; return { ...r, expired: true }; }
+    return r;
+  });
+  if (changed) browserKV.set(KEY, JSON.stringify(next));
 }
 
 export function forgetRoom(token: string) {
@@ -45,12 +58,16 @@ export function MyGames({ onResume }: { onResume: (r: SavedRoom) => void }) {
   const [rooms, setRooms] = useState<Summary[] | null>(null);
   const [open, setOpen] = useState<string | null>(null);
   const saved = loadRooms();
+  const active = saved.filter((r) => !r.expired);
 
   useEffect(() => {
-    if (!saved.length) { setRooms([]); return; }
-    fetch("/api/summary", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ tokens: saved.map((r) => r.token), rooms: saved.map((r) => ({ token: r.token, roomId: r.roomId })) }) })
+    if (!active.length) { setRooms([]); return; }
+    fetch("/api/summary", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ tokens: active.map((r) => r.token), rooms: active.map((r) => ({ token: r.token, roomId: r.roomId })) }) })
       .then((r) => (r.ok ? r.json() : { rooms: [] }))
-      .then((d: { rooms: Summary[] }) => setRooms(d.rooms))
+      .then((d: { rooms: Summary[]; gone?: string[] }) => {
+        if (d.gone?.length) markRoomsExpired(d.gone);
+        setRooms(d.rooms);
+      })
       .catch(() => setRooms([]));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);

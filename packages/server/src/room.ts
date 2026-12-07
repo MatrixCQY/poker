@@ -317,8 +317,8 @@ export class Room {
     };
   }
 
-  history(p: Player, limit = 50): HandRecord[] {
-    return historyFor(this.recorder.records, p.playerId, Math.min(200, Math.max(1, limit)));
+  history(p: Player, limit = 50, since?: number): HandRecord[] {
+    return historyFor(this.recorder.records, p.playerId, Math.min(200, Math.max(1, limit)), since);
   }
 
   addBot(by: Player, seat: number, profileId: string): string | null {

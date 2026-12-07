@@ -32,14 +32,15 @@ export interface ConnOptions {
   onStatus?: (s: Status, info: { rtt: number; attempt: number }) => void;
   onError?: (code: string, message: string) => void;
   onAck?: (reqId: string, ok: boolean, error?: string) => void;
-  onHistory?: (hands: HandRecord[]) => void;
+  onHistory?: (hands: HandRecord[], since?: number) => void;
   /** test hook: wraps the socket so tests can drop / delay / duplicate traffic */
   socketFactory?: (url: string) => WebSocket;
 }
 
 const TOKEN_KEY = "poker.token";
 /** a handshake through a tunnel / slow mobile network can take seconds: never abort it before this */
-const CONNECT_TIMEOUT_MS = 10_000;
+const CONNECT_TIMEOUT_MS = 12_000;
+const PROBE_TIMEOUT_MS = 4_000;
 const ROOM_KEY = "poker.room";
 
 export class Connection {
@@ -68,6 +69,9 @@ export class Connection {
   private heartbeat: ReturnType<typeof setInterval> | null = null;
   private retryTimer: ReturnType<typeof setTimeout> | null = null;
   private connectTimer: ReturnType<typeof setTimeout> | null = null;
+  private probeTimer: ReturnType<typeof setTimeout> | null = null;
+  private onOnline?: () => void;
+  private onVisible?: () => void;
   private connectingSince = 0;
   private closed = false;
   private o: ConnOptions;
@@ -76,8 +80,10 @@ export class Connection {
   constructor(o: ConnOptions) {
     this.o = o;
     if (typeof window !== "undefined") {
-      window.addEventListener("online", () => this.kick());
-      document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") this.probe(); });
+      this.onOnline = () => this.kick(true);
+      this.onVisible = () => { if (document.visibilityState === "visible") this.probe(); };
+      window.addEventListener("online", this.onOnline);
+      document.addEventListener("visibilitychange", this.onVisible);
     }
     this.open();
   }
@@ -91,6 +97,10 @@ export class Connection {
     this.closed = true;
     this.setStatus("closed");
     this.clearTimers();
+    if (typeof window !== "undefined") {
+      if (this.onOnline) window.removeEventListener("online", this.onOnline);
+      if (this.onVisible) document.removeEventListener("visibilitychange", this.onVisible);
+    }
     this.ws?.close();
   }
 
@@ -172,7 +182,7 @@ export class Connection {
         this.o.onAck?.(m.reqId, m.ok, m.error);
         break;
       case "history":
-        this.o.onHistory?.(m.hands);
+        this.o.onHistory?.(m.hands, m.since);
         break;
       case "chat":
         this.o.onChat?.(m);
@@ -195,7 +205,7 @@ export class Connection {
 
   private ticks = 0;
   private tick() {
-    if (Date.now() - this.lastRx > DEAD_LINK_MS) { this.kick(); return; }
+    if (Date.now() - this.lastRx > DEAD_LINK_MS) { this.kick(false); return; }
     // liveness: a plain "ping" every tick (answered by the runtime on Cloudflare, so an idle room can sleep);
     // clock offset, latency and missed-snapshot checks: a full ping every 7th tick (~14 s) and right after connecting
     if (this.ticks++ % 7 === 0) this.send({ t: "ping", ts: Date.now(), v: this.v, rtt: Math.round(this.rtt) });
@@ -209,21 +219,29 @@ export class Connection {
 
   /** app came back to foreground: verify the link quickly instead of waiting for the watchdog */
   private probe() {
-    if (this.handshaking()) return;
-    if (this.ws?.readyState !== 1) { this.kick(); return; }
-    this.send({ t: "ping", ts: Date.now(), v: this.v });
+    if (this.closed || this.handshaking()) return;
+    if (this.ws?.readyState !== 1) { this.kick(true); return; }
+    this.ws.send("ping");
+    if (this.probeTimer) clearTimeout(this.probeTimer);
     const before = this.lastRx;
-    setTimeout(() => { if (this.lastRx === before) this.kick(); }, 1500);
+    this.probeTimer = setTimeout(() => {
+      this.probeTimer = null;
+      if (!this.closed && this.lastRx === before) this.kick(true);
+    }, PROBE_TIMEOUT_MS);
   }
 
-  /** drop the current socket and reconnect immediately */
-  private kick() {
+  /** drop the current socket and reconnect (immediately or with exponential backoff) */
+  private kick(immediate = true) {
     if (this.closed || this.handshaking()) return;
     const old = this.ws;
     this.ws = null;
     try { old?.close(); } catch { /* ignore */ }
-    this.attempt = 0;
-    this.open();
+    if (immediate) {
+      this.attempt = 0;
+      this.open();
+    } else {
+      this.retry();
+    }
   }
 
   private retry() {
@@ -239,7 +257,8 @@ export class Connection {
     if (this.heartbeat) clearInterval(this.heartbeat);
     if (this.retryTimer) clearTimeout(this.retryTimer);
     if (this.connectTimer) clearTimeout(this.connectTimer);
-    this.heartbeat = this.retryTimer = this.connectTimer = null;
+    if (this.probeTimer) clearTimeout(this.probeTimer);
+    this.heartbeat = this.retryTimer = this.connectTimer = this.probeTimer = null;
   }
 
   private setStatus(s: Status) {

@@ -19,7 +19,7 @@ export type ClientMsg =
   | { t: "sitOut"; value: boolean }
   /** top the stack back up to the starting stack (between hands) */
   | { t: "rebuy" }
-  | { t: "history"; limit?: number }
+  | { t: "history"; limit?: number; since?: number }
   /** queue (or clear with null) a decision for your next turn */
   | { t: "preAction"; mode: PreAction | null }
   /** leave the seat and cash out (deferred until your current hand ends) */
@@ -53,7 +53,7 @@ export type ServerMsg =
   | { t: "state"; v: number; serverTime: number; view: TableView; events: GameEvent[]; room: RoomInfo }
   | { t: "ack"; reqId: string; ok: boolean; error?: string }
   | { t: "pong"; ts: number; serverTime: number; v: number }
-  | { t: "history"; hands: HandRecord[] }
+  | { t: "history"; hands: HandRecord[]; since?: number }
   /** ephemeral effects: not part of the versioned state, never replayed */
   | { t: "fx"; kind: "emote"; from: number; id: number }
   | { t: "chat"; from: string; seat: number; text: string; at: number }
@@ -118,7 +118,8 @@ export function parseClientMsg(raw: unknown): ClientMsg | null {
     case "sitOut":
       return typeof m.value === "boolean" ? { t: "sitOut", value: m.value } : null;
     case "history":
-      return m.limit === undefined || int(m.limit, 1, 200) ? { t: "history", limit: m.limit as number | undefined } : null;
+      return (m.limit === undefined || int(m.limit, 1, 200)) && (m.since === undefined || int(m.since, 0, Number.MAX_SAFE_INTEGER))
+        ? { t: "history", limit: m.limit as number | undefined, ...(m.since !== undefined ? { since: m.since as number } : {}) } : null;
     case "preAction":
       return m.mode === null || m.mode === "checkFold" || m.mode === "check" || m.mode === "callAny" ? { t: "preAction", mode: m.mode } : null;
     case "stand":
@@ -182,4 +183,4 @@ export function parseSettings(raw: unknown): TableSettings | null {
 
 export const HEARTBEAT_MS = 2000;
 /** client treats the link as dead after this long without any server message */
-export const DEAD_LINK_MS = 6000;
+export const DEAD_LINK_MS = 15000;

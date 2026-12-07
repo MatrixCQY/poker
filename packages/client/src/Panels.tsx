@@ -105,6 +105,26 @@ const KIND: Record<HandAction["kind"], string> = { sb: "小盲", bb: "大盲", a
 function History({ live, conn }: { live: Live; conn: Connection }) {
   const [open, setOpen] = useState<number | null>(null);
   const hands = live.history;
+  const latestRef = useRef(0);
+  latestRef.current = hands[0]?.handNo ?? 0;
+  const lastHand = live.room?.lastHandNo ?? 0;
+
+  useEffect(() => {
+    if (live.status !== "online" || lastHand <= 0) return;
+    if (latestRef.current === 0) conn.send({ t: "history", limit: 100 });
+    else if (lastHand > latestRef.current) conn.send({ t: "history", since: Math.max(0, latestRef.current - 1), limit: 100 });
+  }, [conn, lastHand, live.status]);
+
+  const shownSig = live.view?.street === "showdown" ? JSON.stringify(live.view.shownCards) : "";
+  const prevShown = useRef(shownSig);
+  useEffect(() => {
+    if (shownSig === prevShown.current) return;
+    prevShown.current = shownSig;
+    if (shownSig && shownSig !== "{}" && live.status === "online" && lastHand > 0 && latestRef.current >= lastHand) {
+      conn.send({ t: "history", since: Math.max(0, lastHand - 1), limit: 5 });
+    }
+  }, [conn, shownSig, lastHand, live.status]);
+
   if (!hands.length) return <p className="muted pad">还没有完成的牌局。每打完一手，这里会出现完整牌谱。</p>;
   return (
     <div className="hist">

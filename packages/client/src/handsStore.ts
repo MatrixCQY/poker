@@ -3,7 +3,7 @@
 // Each fetch asks only for hands newer than what is cached for that token.
 import type { HandRecord } from "@poker/core";
 import { browserKV } from "./net.ts";
-import { loadRooms } from "./MyGames.tsx";
+import { loadRooms, markRoomsExpired } from "./MyGames.tsx";
 
 export interface MyHand { key: string; token: string; roomId: string; heroId: string; hand: HandRecord }
 
@@ -29,7 +29,7 @@ function writeCache(list: MyHand[]) {
 /** newest first; merges fresh server data into the device cache */
 export async function loadMyHands(): Promise<{ hands: MyHand[]; offline: boolean }> {
   const cached = readCache();
-  const saved = loadRooms();
+  const saved = loadRooms().filter((r) => !r.expired);
   const tokens = saved.map((r) => r.token);
   const roomOf = new Map(saved.map((r) => [r.token, r.roomId]));
   if (!tokens.length) return { hands: cached, offline: false };
@@ -44,7 +44,8 @@ export async function loadMyHands(): Promise<{ hands: MyHand[]; offline: boolean
     try {
       const r = await fetch("/api/hands", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ tokens: toks, since, rooms: toks.map((t) => ({ token: t, roomId: roomOf.get(t) })) }) });
       if (!r.ok) throw new Error(String(r.status));
-      const d = await r.json() as { rooms: { token: string; roomId: string; me: string; hands: HandRecord[] }[] };
+      const d = await r.json() as { rooms: { token: string; roomId: string; me: string; hands: HandRecord[] }[]; gone?: string[] };
+      if (d.gone?.length) markRoomsExpired(d.gone);
       for (const room of d.rooms) for (const h of room.hands) fresh.push({ key: keyOf(room.roomId, h), token: room.token, roomId: room.roomId, heroId: room.me, hand: h });
     } catch { offline = true; }
   }));
