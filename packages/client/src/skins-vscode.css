@@ -10,7 +10,7 @@
    group (tab strip in the tab-bar colour, body in the editor colour).
    ============================================================================= */
 
-.statusbar, .topbar .cc-ic { display: none; }
+.statusbar, .topbar .cc-ic, .tab-edge { display: none; }
 
 /* ---------- VS Code 2026 Dark ---------- */
 [data-skin="vsc-dark"] {
@@ -360,22 +360,31 @@
 [data-skin^="vsc"] .tab:not(.on) + .tab:not(.on)::before {
   content: ""; position: absolute; left: 0; top: 50%; width: 1px; height: 16px; transform: translateY(-50%); background: var(--vsc-tab-divider);
 }
+/* active tab, as in VS Code's connected editor tabs (workbench.desktop.main.css, .modern-ui-connected-editor-tabs):
+   fill = tab with a transparent 1px border and 7px caps; outline on .tab-connected-edge, clipped 7px short of the bottom;
+   shoulders = 7x7 boxes with a curved border, filled by a box-shadow in the active tab colour and clipped to themselves */
 [data-skin^="vsc"] .tab.on {
   z-index: 1; color: var(--vsc-tab-active-fg); background: var(--vsc-editor);
-  border: 1px solid var(--vsc-tab-border); border-bottom: 0; border-radius: 7px 7px 0 0;
+  border: 1px solid transparent; border-bottom: 0; border-radius: 7px 7px 0 0;
+}
+[data-skin^="vsc"] .tab.on .tab-edge {
+  display: block; position: absolute; top: -1px; left: -1px; right: -1px; bottom: -1px; z-index: 1;
+  border: 1px solid var(--vsc-tab-border); border-bottom: 0; border-radius: 7px 7px 0 0; box-sizing: border-box;
+  clip-path: inset(0 0 7px); pointer-events: none;
 }
 [data-skin^="vsc"] .tab.on::before, [data-skin^="vsc"] .tab.on::after {
-  content: ""; position: absolute; bottom: 0; width: 7px; height: 7px; box-sizing: border-box; border-bottom: 1px solid var(--vsc-tab-border); pointer-events: none;
+  content: ""; position: absolute; bottom: 0; width: 7px; height: 7px; box-sizing: border-box;
+  border-bottom: 1px solid var(--vsc-tab-border); clip-path: inset(0); pointer-events: none;
 }
 [data-skin^="vsc"] .tab.on::before {
   right: 100%; border-right: 1px solid var(--vsc-tab-border); border-bottom-right-radius: 7px;
-  box-shadow: 3.5px 3.5px 0 3.5px var(--vsc-tabs-bg);
+  box-shadow: 3.5px 3.5px 0 3.5px var(--vsc-editor);
 }
 [data-skin^="vsc"] .tab.on::after {
   left: 100%; border-left: 1px solid var(--vsc-tab-border); border-bottom-left-radius: 7px;
-  box-shadow: -3.5px 3.5px 0 3.5px var(--vsc-tabs-bg);
+  box-shadow: -3.5px 3.5px 0 3.5px var(--vsc-editor);
 }
-[data-skin^="vsc"] .tab.on:first-child { border-left: 0; border-top-left-radius: 0; }
+[data-skin^="vsc"] .tab.on:first-child, [data-skin^="vsc"] .tab.on:first-child .tab-edge { border-top-left-radius: 0; border-left-color: transparent; }
 [data-skin^="vsc"] .tab.on:first-child::before { content: none; }
 [data-skin^="vsc"] .close-sheet { margin: 0 4px 0 auto; align-self: center; height: 22px; min-height: 0; border: 0; background: transparent; color: var(--vsc-tab-fg); }
 [data-skin^="vsc"] .close-sheet:hover:not(:disabled) { background: var(--vsc-toolbar-hover); border: 0; }

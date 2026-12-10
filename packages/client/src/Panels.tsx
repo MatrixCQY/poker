@@ -15,7 +15,7 @@ export function Panels({ live, conn, initial, onClose }: { live: Live; conn: Con
     <div className="panels">
       <div className="tabs">
         {TABS.map(([id, label]) => (
-          <button key={id} className={`tab${tab === id ? " on" : ""}`} onClick={() => setTab(id)}>{label}</button>
+          <button key={id} className={`tab${tab === id ? " on" : ""}`} onClick={() => setTab(id)}>{label}<i className="tab-edge" aria-hidden /></button>
         ))}
         <button className="btn btn-sm close-sheet" onClick={onClose}>收起</button>
       </div>
