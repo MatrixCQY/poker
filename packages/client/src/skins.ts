@@ -20,6 +20,10 @@ export const SKINS: Skin[] = [
   { id: "neon", name: "霓虹赛博", swatch: ["#0b0716", "#00f0ff", "#ff2bd6"] },
   { id: "brutal", name: "新粗野主义", swatch: ["#fff4d6", "#ffd400", "#ff5ca8"] },
   { id: "glass", name: "visionOS 毛玻璃", swatch: ["#1b2448", "#ffffff", "#7c9cff"] },
+  { id: "vsc-dark", name: "VS Code 2026 深色", swatch: ["#191a1b", "#121314", "#297aa0"] },
+  { id: "vsc-light", name: "VS Code 2026 浅色", swatch: ["#fafafd", "#ffffff", "#0069cc"] },
+  { id: "vsc-monokai", name: "VS Code Monokai", swatch: ["#1e1f1c", "#272822", "#a6e22e"] },
+  { id: "vsc-solar", name: "VS Code Solarized 深色", swatch: ["#00212b", "#002b36", "#2aa198"] },
 ];
 
 const KEY = "poker.skin";

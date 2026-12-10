@@ -171,12 +171,17 @@ export function Table({ live, conn, onLeave, skinPicker }: {
     return new Set(r.winners.flatMap((w) => r.bestCards?.[w.seat] ?? []));
   }, [showResult, v.lastResult]);
 
+  const copyInvite = () => navigator.clipboard?.writeText(`${location.origin}/?room=${room?.roomId}`);
+  const online = v.seats.filter((s) => s.occupied && !s.isBot && s.connected).length;
+
   return (
     <div className="app" ref={rootRef} data-layout={layout}>
       <header className="topbar">
         <div className="tb-left">
           <span className="brand"><span className="brand-mark sm">♠</span><span className="display">Poker</span></span>
-          <button className="chip chip-btn" title={room?.locked ? "复制邀请链接（有密码，记得把密码一起告诉朋友）" : "复制邀请链接"} onClick={() => navigator.clipboard?.writeText(`${location.origin}/?room=${room?.roomId}`)}>
+          <button className="chip chip-btn" title={room?.locked ? "复制邀请链接（有密码，记得把密码一起告诉朋友）" : "复制邀请链接"} onClick={copyInvite}>
+            {/* command-center magnifier for the VS Code skins; hidden elsewhere */}
+            <svg className="cc-ic" viewBox="0 0 16 16" width="14" height="14" aria-hidden fill="none" stroke="currentColor" strokeWidth="1.2"><circle cx="9.5" cy="6.5" r="4" /><path d="M6.6 9.4 2.5 13.5" strokeLinecap="round" /></svg>
             房间 <b className="mono">{room?.roomId}</b>{room?.locked && <span aria-label="有密码"> 🔒</span>}
           </button>
           <span className="chip hide-sm">第 <b className="num">{v.handNo}</b> 手</span>
@@ -308,6 +313,30 @@ export function Table({ live, conn, onLeave, skinPicker }: {
           <Panels live={live} conn={conn} initial={sheet ?? "score"} key={sheet ?? "desk"} onClose={() => setSheet(null)} />
         </aside>
       </div>
+      {/* window status bar: only the VS Code skins show it (display: none elsewhere) */}
+      <footer className="statusbar">
+        <div className="sb-left">
+          <button className="sb-item sb-remote" title="复制邀请链接" onClick={copyInvite}>
+            <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden fill="none" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round"><path d="M2.5 4.5 6 8l-3.5 3.5M13.5 4.5 10 8l3.5 3.5" /></svg>
+            房间 <span className="mono">{room?.roomId}</span>{room?.locked && " 🔒"}
+          </button>
+          <span className="sb-item">第 <span className="num">{v.handNo}</span> 手</span>
+          <span className="sb-item">盲注 <span className="num">{v.config.sb}/{v.config.bb}</span>{v.config.anteBb ? <> · 前注 <span className="num">{v.config.anteBb}BB</span></> : null}</span>
+          {room?.blinds.next && (
+            <span className="sb-item sb-opt">
+              {room.blinds.mode === "time"
+                ? <>涨盲 <span className="mono">{hms(room.blinds.startedAt + room.blinds.next.at * 60000 - serverNow)}</span></>
+                : <>剩 <span className="num">{room.blinds.next.at}</span> 人涨盲</>}
+              {" → "}<span className="num">{room.blinds.next.sb}/{room.blinds.next.bb}</span>
+            </span>
+          )}
+          <span className="sb-item sb-opt">用时 <span className="mono">{room ? hms(serverNow - room.createdAt) : "--"}</span></span>
+        </div>
+        <div className="sb-right">
+          <span className="sb-item">在线 <span className="num">{online}</span>{room?.spectators.length ? <> · 观战 <span className="num">{room.spectators.length}</span></> : null}</span>
+          <span className={`sb-item net ${live.status}`}><i />{live.status === "online" ? `${live.rtt}ms` : live.status === "reconnecting" ? "重连中" : "连接中"}</span>
+        </div>
+      </footer>
     </div>
   );
 }
