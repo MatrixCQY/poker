@@ -251,3 +251,26 @@
 [data-skin="anth"] .topbar .pause-btn.on { background: #141413; border-color: #141413; color: #faf9f5; }
 [data-skin="anth"] .more-menu .icon-btn { width: 100%; place-items: center start; padding: 0 10px; }
 [data-skin="anth"] .topbar .brand-mark.sm { background: none; color: #141413; border-radius: 0; width: auto; font-size: 22px; }
+
+/* glass: neutral grey glass over a soft, brighter backdrop (visionOS-style) */
+[data-skin="glass"] {
+  --page: #2a3340;
+  --page-img: radial-gradient(ellipse 60% 55% at 15% 10%, #6b8fb8 0%, transparent 70%),
+    radial-gradient(ellipse 55% 50% at 90% 20%, #b9a37e 0%, transparent 70%),
+    radial-gradient(ellipse 70% 55% at 50% 100%, #4f7f74 0%, transparent 70%), linear-gradient(180deg, #3a4556, #232a35);
+  --surface: rgba(128, 128, 128, 0.3); --surface-2: rgba(255, 255, 255, 0.12);
+  --border: rgba(255, 255, 255, 0.2); --border-strong: rgba(255, 255, 255, 0.34);
+  --ink-1: #ffffff; --ink-2: rgba(255, 255, 255, 0.82); --ink-3: rgba(255, 255, 255, 0.6);
+  --pos: #7ee2a8; --neg: #ff8f8f; --warn: #ffd479;
+  --felt: rgba(110, 110, 110, 0.22);
+  --seat-bg: rgba(90, 90, 90, 0.55); --seat-border: 1px solid rgba(255, 255, 255, 0.3);
+  --head-bg: rgba(255, 255, 255, 0.14); --head-ink: rgba(255, 255, 255, 0.85);
+  --head-win: #7ee2a8; --head-allin: #ffd479;
+  --btn-fold-bg: rgba(255, 255, 255, 0.1); --btn-call-bg: rgba(255, 255, 255, 0.2); --btn-call-border: 1px solid rgba(255, 255, 255, 0.36);
+  --suit-1: #2b6be6; --suit-2: #e5484d;
+  --pc-0: #9cc3ff; --pc-1: #7ee2a8; --pc-2: #ffa8a8; --pc-3: #ffd479; --pc-4: #d0b4ff; --pc-5: #8de3f0;
+}
+[data-skin="glass"] .side { background: rgba(70, 70, 70, 0.45); }
+[data-skin="glass"] .btn:not(.btn-primary):not(.is-on) { background: rgba(255, 255, 255, 0.12); }
+[data-skin="glass"] .menu, [data-skin="glass"] .seat-pop, [data-skin="glass"] .float-panel { background: rgba(70, 72, 76, 0.94); }
+[data-skin="glass"] input:not([type="range"]):not([type="checkbox"]), [data-skin="glass"] select { background: var(--surface-2); border-color: var(--border); }
