@@ -47,6 +47,7 @@ const SAMPLE_NAMES = [
   "kiss_1", "kiss_2",
   "poop_1", "poop_2", "poop_3",
   "coins_1", "coins_2", "coins_3",
+  "naiwa_1", // 奶蛙笑 meme clip (not CC0): 1.5s cut from the original Bilibili video
 ] as const;
 
 type SampleName = (typeof SAMPLE_NAMES)[number];
@@ -617,7 +618,7 @@ const PROP_HIT: ((s: S) => void)[] = [
 ];
 const PROP_HIT_DUR = [0.36, 0.36, 0.70, 0.72, 0.95, 0.66, 0.22, 0.48, 0.62];
 
-// ---------------------------------------------------------------- Emotes (0..9)
+// ---------------------------------------------------------------- Emotes (0..10)
 const EMOTE: ((s: S) => void)[] = [
   // 0 😂 大笑: warm chest-voice "ha-ha-ha-ha" via Rosenberg /a/ formants (<= 0.6s)
   (s) => {
@@ -706,14 +707,35 @@ const EMOTE: ((s: S) => void)[] = [
       osc(s, { f: 281, to: 264, at, dur: 0.14, gain: 0.07, glottal: true, lp: 1650, attack: 0.008 });
     });
   },
+  // 10 🐸 奶蛙笑: the meme's own laugh clip; until it has loaded, a synthesized stand-in with the same rhythm
+  // (~9 syllables/s, long high "HA" alternating with a short low "ha", then a falling wail). (<= 1.5s)
+  (s) => {
+    if (sample(s, "naiwa", ["naiwa_1"], { gain: 0.38 })) return;
+    const k = 10 ** (24 / 20); // the formant voices need the same make-up gain as the other synthesized emotes
+    [415, 410, 390, 370].forEach((hi, i) => {
+      const at = i * 0.225;
+      formantVoice(s, {
+        at, dur: 0.11, f0: hi, f0To: hi * 1.03, gain: 0.24 * k, attack: 0.008,
+        formants: [760, 1150, 2500], formantsTo: [860, 1380, 2900], breath: 0.3,
+      });
+      formantVoice(s, {
+        at: at + 0.13, dur: 0.06, f0: 304, f0To: 314, gain: 0.18 * k, attack: 0.006,
+        formants: [700, 1100, 2400], formantsTo: [780, 1280, 2700], breath: 0.35,
+      });
+    });
+    formantVoice(s, {
+      at: 0.92, dur: 0.42, f0: 360, f0To: 255, gain: 0.24 * k, attack: 0.012, vib: [7, 6],
+      formants: [780, 1200, 2600], formantsTo: [680, 1050, 2300], breath: 0.25,
+    });
+  },
 ];
-const EMOTE_DUR = [0.55, 0.72, 0.75, 0.95, 0.55, 0.38, 0.72, 0.76, 1.15, 0.36];
+const EMOTE_DUR = [0.55, 0.72, 0.75, 0.95, 0.55, 0.38, 0.72, 0.76, 1.15, 0.36, 1.55];
 /**
  * Make-up gain (dB) per emote so each one is about as loud as a typical prop hit (≈ -14 LUFS momentary,
  * measured through the whole bus with OfflineAudioContext). The synthesized voices lose most of their
  * level in the narrow formant filters, so without this they sit ~20 dB under the recorded props.
  */
-const EMOTE_LEVEL_DB = [26.9, 24.3, 17.3, 16.6, 27.5, 10.2, 23.3, 21.8, 27.3, 25.7];
+const EMOTE_LEVEL_DB = [26.9, 24.3, 17.3, 16.6, 27.5, 10.2, 23.3, 21.8, 27.3, 25.7, 0];
 
 export const fxSfx = {
   /** emote bubble appears */

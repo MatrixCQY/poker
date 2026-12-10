@@ -32,7 +32,7 @@ import { type Card as C, type RoomInfo, type SeatView, BOT_LEVELS, BOT_STYLES, P
 import type { Connection } from "./net.ts";
 import type { Live } from "./App.tsx";
 import { Panels, playerColor } from "./Panels.tsx";
-import { EmoteMenu, FxLayer, PropMenu } from "./Fx.tsx";
+import { EmoteMenu, FxLayer, PropMenu, isChatBubbleOn, setChatBubbleOn } from "./Fx.tsx";
 import { type SoundGroup, isMuted, isSoundOn, setMuted, setSoundOn } from "./sound.ts";
 import { useChipFlights, useHandHint, useRunoutStage } from "./Stage.tsx";
 
@@ -721,6 +721,7 @@ const SOUND_GROUPS: { g: SoundGroup; glyph: string; label: string }[] = [
 function SoundButton() {
   const [m, setM] = useState(isMuted());
   const [on, setOn] = useState(() => Object.fromEntries(SOUND_GROUPS.map(({ g }) => [g, isSoundOn(g)])) as Record<SoundGroup, boolean>);
+  const [chat, setChat] = useState(isChatBubbleOn);
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -752,6 +753,10 @@ function SoundButton() {
               <span className="snd-ic" aria-hidden>{glyph}</span><span>{label}</span>
             </button>
           ))}
+          <i className="snd-sep" aria-hidden />
+          <button className="snd-tog" aria-pressed={chat} title="牌桌上显示聊天气泡" onClick={() => { setChatBubbleOn(!chat); setChat(!chat); }}>
+            <span className="snd-ic" aria-hidden>💬</span><span>聊天</span>
+          </button>
         </div>
       )}
     </div>

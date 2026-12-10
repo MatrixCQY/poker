@@ -54,6 +54,8 @@ export class Connection {
   playerId: string | null = null;
   /** ephemeral effects (emotes / thrown props); components subscribe directly, no React state churn */
   fxListeners = new Set<(m: Extract<ServerMsg, { t: "fx" }>) => void>();
+  /** chat lines, for the bubbles on the felt */
+  chatListeners = new Set<(m: Extract<ServerMsg, { t: "chat" }>) => void>();
   private ws: WebSocket | null = null;
   private pending = new Map<string, Extract<ClientMsg, { t: "act" }>>();
   private pendingAt = new Map<string, number>();
@@ -186,6 +188,7 @@ export class Connection {
         break;
       case "chat":
         this.o.onChat?.(m);
+        for (const f of this.chatListeners) f(m);
         break;
       case "fx":
         for (const f of this.fxListeners) f(m);

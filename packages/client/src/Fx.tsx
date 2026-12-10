@@ -4,9 +4,25 @@
 import { useEffect, useRef, useState } from "react";
 import { EMOTES, FX_TIMING, PROPS, type ServerMsg } from "@poker/core";
 import type { Connection } from "./net.ts";
+import { EMOTE_ART } from "./emoteArt.ts";
 import { fxSfx } from "./sound.ts";
 
 type FxMsg = Extract<ServerMsg, { t: "fx" }>;
+type ChatMsg = Extract<ServerMsg, { t: "chat" }>;
+
+// Chat bubbles on the felt: 4s next to the sender's seat, long lines cut to 40 characters (full text in the sidebar).
+const CHAT_KEY = "poker.chatBubble";
+let chatOn = (() => { try { return localStorage.getItem(CHAT_KEY) !== "0"; } catch { return true; } })();
+export const isChatBubbleOn = () => chatOn;
+export function setChatBubbleOn(on: boolean) {
+  chatOn = on;
+  try { localStorage.setItem(CHAT_KEY, on ? "1" : "0"); } catch { /* private mode */ }
+}
+export const CHAT_BUBBLE = { ms: 4000, maxChars: 40, freshMs: 5000 } as const;
+export function bubbleText(text: string) {
+  const c = Array.from(text);
+  return c.length > CHAT_BUBBLE.maxChars ? c.slice(0, CHAT_BUBBLE.maxChars).join("") + "…" : text;
+}
 const glyph = (list: { id: number; glyph: string }[], id: number) => list.find((x) => x.id === id)?.glyph ?? "❔";
 const reduceMotion = () => typeof matchMedia !== "undefined" && matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -21,10 +37,11 @@ export function FxLayer({ conn, feltRef }: { conn: Connection; feltRef: React.Re
       const f = felt.getBoundingClientRect(); const r = el.getBoundingClientRect();
       return { x: r.left + r.width / 2 - f.left, y: r.top + r.height / 2 - f.top, size: Math.max(28, Math.min(56, r.width * 1.3)) };
     };
-    const spawn = (text: string, x: number, y: number, size: number, cls: string) => {
+    const spawn = (text: string, x: number, y: number, size: number, cls: string, art?: string) => {
       const n = document.createElement("span");
       n.className = `fx-glyph ${cls}`;
-      n.textContent = text;
+      if (art) { const img = document.createElement("img"); img.src = art; img.alt = ""; img.className = "emote-img"; n.appendChild(img); }
+      else n.textContent = text;
       n.style.cssText = `left:${x}px;top:${y}px;font-size:${size}px`;
       layer.current?.appendChild(n);
       return n;
@@ -45,7 +62,7 @@ export function FxLayer({ conn, feltRef }: { conn: Connection; feltRef: React.Re
         const size = p.size * 1.15;
         const above = p.y - p.size * 1.25;
         const y = above - size * 0.6 < 0 ? p.y + p.size * 1.25 : above;
-        const n = spawn(glyph(EMOTES, m.id), p.x, y, size, "emote");
+        const n = spawn(glyph(EMOTES, m.id), p.x, y, size, "emote", EMOTE_ART[m.id]);
         fxSfx.emote(m.id);
         const { bubbleMs, bubbleInOutMs } = FX_TIMING;
         const total = bubbleMs + 2 * bubbleInOutMs;
@@ -85,8 +102,32 @@ export function FxLayer({ conn, feltRef }: { conn: Connection; feltRef: React.Re
         hit.onfinish = () => n.remove();
       };
     };
+    // Emote bubbles rise vertically, so chat bubbles sit beside the plate, on the side facing the table centre.
+    // Lines replayed on (re)join are older than freshMs and stay in the sidebar only; seat -1 = system / spectator.
+    const bubbles = new Map<number, HTMLElement>();
+    const onChat = (m: ChatMsg) => {
+      if (!chatOn || m.seat < 0 || Date.now() + conn.clockOffset - m.at > CHAT_BUBBLE.freshMs) return;
+      const felt = feltRef.current;
+      const el = felt?.querySelector<HTMLElement>(`[data-seat="${m.seat}"] .plate`) ?? felt?.querySelector<HTMLElement>(`[data-seat="${m.seat}"]`);
+      if (!felt || !el) return;
+      const f = felt.getBoundingClientRect(); const r = el.getBoundingClientRect();
+      const left = r.left + r.width / 2 - f.left > f.width * 0.6; // right-hand seats: bubble on their left
+      bubbles.get(m.seat)?.remove();
+      const n = document.createElement("div");
+      n.className = `chat-bubble ${left ? "l" : "r"}`;
+      n.textContent = bubbleText(m.text);
+      n.style.cssText = `left:${left ? r.left - f.left - 8 : r.right - f.left + 8}px;top:${r.top + r.height / 2 - f.top}px`;
+      layer.current?.appendChild(n);
+      bubbles.set(m.seat, n);
+      const fade = 180 / CHAT_BUBBLE.ms;
+      n.animate(
+        [{ opacity: 0, scale: 0.85 }, { opacity: 1, scale: 1, offset: fade }, { opacity: 1, scale: 1, offset: 1 - fade }, { opacity: 0, scale: 1 }],
+        { duration: CHAT_BUBBLE.ms, easing: "ease-out" },
+      ).onfinish = () => { n.remove(); if (bubbles.get(m.seat) === n) bubbles.delete(m.seat); };
+    };
     conn.fxListeners.add(onFx);
-    return () => { conn.fxListeners.delete(onFx); };
+    conn.chatListeners.add(onChat);
+    return () => { conn.fxListeners.delete(onFx); conn.chatListeners.delete(onChat); for (const b of bubbles.values()) b.remove(); };
   }, [conn, feltRef]);
   return <div className="fx-layer" ref={layer} aria-hidden />;
 }
@@ -130,7 +171,9 @@ export function EmoteMenu({ conn, onClose }: { conn: Connection; onClose: () => 
   return (
     <div className="emote-menu" role="dialog" aria-label="发送表情">
       {EMOTES.map((e) => (
-        <button key={e.id} className="emote-btn" title={e.name} aria-label={e.name} onClick={() => { conn.send({ t: "emote", id: e.id }); onClose(); }}>{e.glyph}</button>
+        <button key={e.id} className="emote-btn" title={e.name} aria-label={e.name} onClick={() => { conn.send({ t: "emote", id: e.id }); onClose(); }}>
+          {EMOTE_ART[e.id] ? <img className="emote-img" src={EMOTE_ART[e.id]} alt="" /> : e.glyph}
+        </button>
       ))}
     </div>
   );

@@ -917,6 +917,13 @@ button, .act, .tab, .btn { touch-action: manipulation; } /* no double-tap zoom d
 
 .emote-menu { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
 .emote-btn { font-size: 26px; min-height: 52px; }
+.emote-img { display: block; width: 1.15em; height: 1.15em; pointer-events: none; }
+.chat-bubble {
+  position: absolute; width: max-content; max-width: 180px; padding: 6px 10px; transform: translateY(-50%); transform-origin: left center;
+  border: 1px solid var(--border-strong); border-radius: 12px; background: var(--surface); color: var(--ink-1);
+  box-shadow: 0 6px 16px rgba(0,0,0,.35); font: 500 13px/1.35 var(--font-ui); overflow-wrap: anywhere; white-space: pre-wrap;
+}
+.chat-bubble.l { transform: translate(-100%, -50%); transform-origin: right center; }
 
 /* popovers anchored to a seat, opening toward the table centre so they never cover the action area */
 .seat-pop {

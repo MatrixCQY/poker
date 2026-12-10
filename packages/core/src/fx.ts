@@ -6,7 +6,7 @@ export const EMOTES: FxDef[] = [
   { id: 0, glyph: "😂", name: "大笑" }, { id: 1, glyph: "😎", name: "淡定" }, { id: 2, glyph: "🤔", name: "思考" },
   { id: 3, glyph: "😭", name: "大哭" }, { id: 4, glyph: "😡", name: "生气" }, { id: 5, glyph: "👍", name: "赞" },
   { id: 6, glyph: "🙏", name: "求放过" }, { id: 7, glyph: "🔥", name: "手热" }, { id: 8, glyph: "😴", name: "快点" },
-  { id: 9, glyph: "🤡", name: "小丑" },
+  { id: 9, glyph: "🤡", name: "小丑" }, { id: 10, glyph: "🐸", name: "奶蛙笑" },
 ];
 
 export const PROPS: FxDef[] = [
